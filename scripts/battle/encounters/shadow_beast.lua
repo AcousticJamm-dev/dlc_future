@@ -35,8 +35,6 @@ function Dummy:onBattleStart(battler)
 			Game.battle:registerXAction(battler.chara.id, "Brighten", "Empower\nlight", 4)
 			if battler.chara.id == "ceroba" then
 				-- let Kanako assist with one spell
-			elseif battler.chara.id == "celestial" then
-				Game.battle:registerXAction("celestial", "Guardian Angel", "Call\nBrenda", 10)
 			end
 		end
 	end

@@ -10,7 +10,7 @@ function item:init()
     -- Character reactions
     self.reactions = TableUtils.merge(self.reactions, {
 		fmarcy = "I mean, I'm a physical attacker, but...",
-		fbrenda = ""
+		fkanako = ""
     })
 end
 

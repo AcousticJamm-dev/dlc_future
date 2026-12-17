@@ -7,7 +7,8 @@ function item:init()
     self.reactions = TableUtils.merge(self.reactions, {
 		fmarcy = {
 			fmarcy = "You gotta drink it quickly..."
-		}
+		},
+		fkanako = "Yeah, I'm not a fan."
     })
 	
 	--self.reactions["jamm"] = {

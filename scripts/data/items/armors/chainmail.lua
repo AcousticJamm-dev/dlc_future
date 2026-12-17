@@ -2,7 +2,7 @@ local item, super = Class("chainmail", true)
 
 function item:init()
     super.init(self)
-	
+
 	--self.can_equip = TableUtils.merge(self.can_equip, {
         --fmarcy = false
     --})
@@ -10,7 +10,7 @@ function item:init()
     -- Character reactions
     self.reactions = TableUtils.merge(self.reactions, {
 		fmarcy = "Not a good idea to respond.",
-		fbrenda = ""
+        fkanako = ""
     })
 end
 

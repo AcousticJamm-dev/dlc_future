@@ -56,8 +56,6 @@ end
 function Mod:getVariableFuture(chara)
 	local list = {
 		ceroba = "fkanako",
-		brenda = "fcelestial",
-		celestial = "fbrenda",
 	}
 	return list[chara]
 end
@@ -67,7 +65,6 @@ function Mod:incoherent(cutscene)
 		Game:hasPartyMember("fmarcy")
 		or Game:hasPartyMember("fnoelle")
 		or Game:hasPartyMember("fkanako")
-		or Game:hasPartyMember("fbrenda")
 	) then	-- Add the other future characters when they get made
 		cutscene:text("* (It's written in a language you don't understand.)")
 		return true
