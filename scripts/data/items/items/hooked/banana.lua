@@ -8,8 +8,7 @@ function item:init()
 		fmarcy = {
 			fmarcy = "Dad. Don't say it.",
 			jamm = "You know the joke too, huh?"
-		},
-		fkanako = "Oh, these are so rare nowdays!"
+		}
     })
 	
 	self.reactions["jamm"] = {

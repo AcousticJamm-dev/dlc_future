@@ -8,8 +8,7 @@ function item:init()
 		fmarcy = {
 			fmarcy = "Not much substance...",
 			jamm = "You look disgusted."
-		},
-		fkanako = "Honestly, not exactly bad per se..."
+		}
     })
 	
 	--self.reactions["jamm"] = {
