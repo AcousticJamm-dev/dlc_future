@@ -28,7 +28,6 @@ function DarkForgeMenu:init()
 	
 	local chartrades = {
 		ceroba = "blackkatana",
-		brenda = "blackrifle"
 	}
 	
 	table.insert(trades, chartrades[Game:getFlag("future_variable")])

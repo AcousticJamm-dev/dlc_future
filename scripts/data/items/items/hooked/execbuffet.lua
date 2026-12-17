@@ -8,7 +8,8 @@ function item:init()
 		fmarcy = {
 			fmarcy = "Never liked the fancy shit...",
 			jamm = "Et tu, Marcy?"
-		}
+		},
+		fkanako = "Noelle, DO NOT say it." -- she's about the caviar line
     })
 	
 	--self.reactions["jamm"] = {

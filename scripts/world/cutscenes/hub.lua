@@ -271,7 +271,7 @@ local hub = {
 		Game:setFlag("future_jamm_light", true)
 		Game:setFlag("future_jamm_thunderbolt", Game:getPartyMember("jamm"):checkArmor("flowerbrace"))
 		if Game:getPartyMember("jamm"):checkArmor("flowerbrace") then
-			local shock = Sprite("party/jamm/dark/special/shock")
+			local shock = Sprite("effects/spells/jamm/rainbowbolt")
 			shock:setOrigin(0.5, 1)
 			shock:setLayer(Game.world.followers[1].layer - 0.1)
 			shock:setScale(2, 2)
@@ -279,7 +279,7 @@ local hub = {
 			shock.y = jamm.y - 12
 			Game.world:spawnObject(shock)
 			Game.world.map.darkness_override = 0
-			Assets.playSound("shock", 0.5)
+			Assets.playSound("a_lithit", 0.5)
 			jamm.actor.default = "walk_thunder"
 			cutscene:resetSprite(jamm)
 			Game.world.player:setFacing("down")

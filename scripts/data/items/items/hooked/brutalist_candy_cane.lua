@@ -4,14 +4,16 @@ function item:init()
     super.init(self)
 	
 	self.heal_amounts = TableUtils.merge(self.heal_amounts, {
-		["fmarcy"] = nil
+		["fmarcy"] = nil,
+		["fkanako"] = nil
 	})
 
     -- Character reactions
     self.reactions = TableUtils.merge(self.reactions, {
 		fmarcy = {
 			fmarcy = "Do you take me for an idiot?"
-		}
+		},
+		fkanako = "Wow. Real funny."
     })
 	
 	--self.reactions["jamm"] = {

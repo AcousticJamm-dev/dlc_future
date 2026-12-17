@@ -320,7 +320,7 @@ return function(cutscene)
 		Game.battle.enemies[1].fail_first = false
 		cutscene:text("* That's going to be an issue...", "ouch", "jamm")
 		if Game:getFlag("future_variable") == "ceroba" then
-			cutscene:text("* I don't feel like we made any progress...", "dissapproving", "ceroba")
+			cutscene:text("* I don't feel like we made any progress...", "disapproving", "ceroba")
 		end
 		cutscene:text("* The ring slipped back up due to her counterattack...", "annoyed", "susie")
 		cutscene:text("* Looks like we need to be careful of how long we're pulling.", "powerful", "jamm")
