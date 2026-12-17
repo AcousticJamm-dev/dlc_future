@@ -5,7 +5,7 @@ return function(cutscene)
 		Game:setFlag("future_bin_checked", true)
 		if Game:getFlag("future_variable") == "ceroba" then
 			cutscene:showNametag("Ceroba")
-			cutscene:text("* This thing is really dented...", "dissapproving", "ceroba")
+			cutscene:text("* This thing is really dented...", "disapproving", "ceroba")
 			cutscene:text("* I can only imagine something heavy did this.", "alt", "ceroba")
 			cutscene:showNametag("Kanako")
 			cutscene:text("* Either that,[wait:5] or something really strong...", "eyes_left", "fkanako")

@@ -51,7 +51,7 @@ return {
                 cutscene:text("* Not a clue.", "look_left", "jamm")
                 if Game:getFlag("future_variable") == "ceroba" then
                     cutscene:showNametag("Ceroba")
-			        cutscene:text("* Sorry,[wait:5] I got nothing.", "dissapproving", "ceroba")
+			        cutscene:text("* Sorry,[wait:5] I got nothing.", "disapproving", "ceroba")
 		        end
                 cutscene:showNametag("Susie")
                 cutscene:text("* ...[wait:5] yeah,[wait:5] same here.", "nervous_side", "susie")

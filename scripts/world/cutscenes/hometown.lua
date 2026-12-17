@@ -434,7 +434,7 @@ return {
 		if Game:getFlag("future_variable") == "ceroba" then
 			cutscene:showNametag("Ceroba")
 			cutscene:text("* You three fight for a noble cause.", "neutral", "ceroba")
-			cutscene:text("* Defending the world,[wait:5] even when it all feels bleak...", "dissapproving", "ceroba")
+			cutscene:text("* Defending the world,[wait:5] even when it all feels bleak...", "disapproving", "ceroba")
 			cutscene:text("* It reminds me of...", "sorrowful", "ceroba")
 			cutscene:look(variant, "right")
 			cutscene:showNametag("Kanako")

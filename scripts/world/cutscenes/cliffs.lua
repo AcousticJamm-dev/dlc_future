@@ -396,7 +396,7 @@ return {
 			cutscene:text("* What just healed us...?", "nervous_left", "jamm")
 			if Game:getFlag("future_variable") == "ceroba" then
 				cutscene:showNametag("Ceroba")
-				cutscene:text("* I'm...[wait:5] Not sure,[wait:5] honestly.", "dissapproving", "ceroba")
+				cutscene:text("* I'm...[wait:5] Not sure,[wait:5] honestly.", "disapproving", "ceroba")
 			elseif Game:getFlag("future_variable") == "brenda" then
 				cutscene:showNametag("Brenda")
 				cutscene:text("* I dunno but I don't wanna question it.", "neutral", "brenda")
@@ -549,7 +549,7 @@ return {
 		cutscene:look(jamm, "left")
 		if Game:getFlag("future_variable") == "ceroba" then
 			cutscene:showNametag("Ceroba")
-			cutscene:text("* ...It's the best we've got.", "dissapproving", "ceroba")
+			cutscene:text("* ...It's the best we've got.", "disapproving", "ceroba")
 			cutscene:text("* So then,[wait:5] how would we get home?", "neutral", "ceroba")
 		elseif Game:getFlag("future_variable") == "brenda" then
 			cutscene:showNametag("Brenda")
@@ -1391,7 +1391,7 @@ return {
 		
 		if Game:getFlag("future_variable") == "ceroba" then
 			cutscene:showNametag("Ceroba")
-			cutscene:text("* I'm afraid it's our only way forward...", "dissapproving", "ceroba")
+			cutscene:text("* I'm afraid it's our only way forward...", "disapproving", "ceroba")
 		end
 		
 		cutscene:showNametag("Susie")
@@ -1432,7 +1432,7 @@ return {
 			cutscene:showNametag("Ceroba")
 			cutscene:text("* Fearing heights doesn't make me less-", "irked", "ceroba")
 			susie:resetSprite()
-			cutscene:text("* Okay,[wait:5] actually,[wait:5] you know what?", "dissapproving", "ceroba")
+			cutscene:text("* Okay,[wait:5] actually,[wait:5] you know what?", "disapproving", "ceroba")
 			variant:setFacing("down")
 			cutscene:text("* Let's just go.", "unamused", "ceroba")
 		end

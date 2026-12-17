@@ -24,36 +24,26 @@ function spell:init()
 end
 
 function spell:getBattleDescription()
-    if self:getBellCount() > 0 then
+    if #Game.battle.bells > 0 then
         return "Already\nActive"
     end
     return self.effect
 end
 
 function spell:isUsable(chara)
-    if self:getBellCount() > 0 then
+    if #Game.battle.bells > 0 then
         return false
     end
     return self.usable
 end
 
 function spell:getCastMessage(user, target)
-    return "* "..user.chara:getName().." cast "..self:getCastName().."!\n* The SOUL is now protected!"
+    return "* " .. user.chara:getName() .. " cast " .. self:getCastName() .. "!\n* The SOUL is now protected!"
 end
 
 function spell:onCast(user, target)
     Assets.playSound("undertale_flash")
-	Game.battle.bells = {2, 2, 2}
-end
-
-function spell:getBellCount()
-	local returnval = 0
-	for k,v in ipairs(Game.battle.bells) do
-		if v ~= 0 then
-			returnval = returnval + 1
-		end
-	end
-	return returnval
+    Game.battle.bells = { 2, 2, 2 }
 end
 
 return spell
