@@ -8,9 +8,10 @@ function item:init()
 		fmarcy = {
 			fmarcy = "...Are you trying to poison me?",
 			jamm = "What makes you think that?"
-		}
+		},
+		fkanako = "Is it expired??"
     })
-	
+
 	--self.reactions["jamm"] = {
 		--jamm = "Well, I'm on my way to YouTube. Don't wait up.",
 		--fmarcy = "Dad..."
