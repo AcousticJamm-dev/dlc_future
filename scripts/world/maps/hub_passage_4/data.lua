@@ -1,7 +1,7 @@
 return {
   version = "1.10",
   luaversion = "5.1",
-  tiledversion = "1.11.2",
+  tiledversion = "1.12.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -9,8 +9,8 @@ return {
   height = 12,
   tilewidth = 40,
   tileheight = 40,
-  nextlayerid = 8,
-  nextobjectid = 27,
+  nextlayerid = 9,
+  nextobjectid = 32,
   properties = {
     ["music"] = "future_world"
   },
@@ -79,6 +79,7 @@ return {
           width = 1200,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -92,6 +93,7 @@ return {
           width = 720,
           height = 160,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -105,6 +107,7 @@ return {
           width = 120,
           height = 160,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -118,6 +121,205 @@ return {
           width = 120,
           height = 160,
           rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        }
+      }
+    },
+    {
+      type = "objectgroup",
+      draworder = "topdown",
+      id = 8,
+      name = "climbing",
+      class = "objects",
+      visible = true,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
+      properties = {},
+      objects = {
+        {
+          id = 8,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 1000,
+          y = 160,
+          width = 40,
+          height = 120,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 14,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 640,
+          y = 160,
+          width = 40,
+          height = 80,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 15,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 720,
+          y = 80,
+          width = 40,
+          height = 80,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 16,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 680,
+          y = 200,
+          width = 80,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 17,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 920,
+          y = 160,
+          width = 80,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 18,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 280,
+          y = 240,
+          width = 240,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 9,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 160,
+          y = 240,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 10,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 400,
+          y = 40,
+          width = 360,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 11,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 400,
+          y = 80,
+          width = 120,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 12,
+          name = "climbareaslip",
+          type = "",
+          shape = "rectangle",
+          x = 400,
+          y = 120,
+          width = 120,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 13,
+          name = "climbareaslip",
+          type = "",
+          shape = "rectangle",
+          x = 680,
+          y = 160,
+          width = 240,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 23,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 920,
+          y = 200,
+          width = 40,
+          height = 80,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 24,
+          name = "climbarea",
+          type = "",
+          shape = "rectangle",
+          x = 760,
+          y = 240,
+          width = 160,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -147,168 +349,11 @@ return {
           width = 40,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
-            ["area"] = { id = 8 }
+            ["target"] = { id = 27 }
           }
-        },
-        {
-          id = 7,
-          name = "climbentry",
-          type = "",
-          shape = "rectangle",
-          x = 160,
-          y = 280,
-          width = 40,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {
-            ["area"] = { id = 9 }
-          }
-        },
-        {
-          id = 8,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 1000,
-          y = 160,
-          width = 40,
-          height = 120,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 14,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 640,
-          y = 160,
-          width = 40,
-          height = 80,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 15,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 720,
-          y = 80,
-          width = 40,
-          height = 80,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 16,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 680,
-          y = 200,
-          width = 80,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 17,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 920,
-          y = 160,
-          width = 80,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 18,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 280,
-          y = 240,
-          width = 240,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 9,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 160,
-          y = 240,
-          width = 40,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 10,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 400,
-          y = 40,
-          width = 360,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 11,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 400,
-          y = 80,
-          width = 120,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 12,
-          name = "climbareaslip",
-          type = "",
-          shape = "rectangle",
-          x = 400,
-          y = 120,
-          width = 120,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 13,
-          name = "climbareaslip",
-          type = "",
-          shape = "rectangle",
-          x = 680,
-          y = 160,
-          width = 240,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
         },
         {
           id = 22,
@@ -320,37 +365,12 @@ return {
           width = 160,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "hub_passage_3",
             ["marker"] = "passageway_4"
           }
-        },
-        {
-          id = 23,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 920,
-          y = 200,
-          width = 40,
-          height = 80,
-          rotation = 0,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 24,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 760,
-          y = 240,
-          width = 160,
-          height = 40,
-          rotation = 0,
-          visible = true,
-          properties = {}
         },
         {
           id = 26,
@@ -362,10 +382,59 @@ return {
           width = 120,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "hub_passage_5",
             ["marker"] = "passageway_4"
+          }
+        },
+        {
+          id = 27,
+          name = "climbexit",
+          type = "",
+          shape = "rectangle",
+          x = 1000,
+          y = 240,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["target"] = { id = 28 }
+          }
+        },
+        {
+          id = 29,
+          name = "climbentry",
+          type = "",
+          shape = "rectangle",
+          x = 160,
+          y = 280,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["target"] = { id = 30 }
+          }
+        },
+        {
+          id = 30,
+          name = "climbexit",
+          type = "",
+          shape = "rectangle",
+          x = 160,
+          y = 240,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["target"] = { id = 31 }
           }
         }
       }
@@ -394,6 +463,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -407,6 +477,35 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 28,
+          name = "",
+          type = "",
+          shape = "point",
+          x = 1020,
+          y = 400,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 31,
+          name = "",
+          type = "",
+          shape = "point",
+          x = 180,
+          y = 400,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -436,6 +535,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["alpha"] = 1,

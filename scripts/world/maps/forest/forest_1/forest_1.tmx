@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="92" height="70" tilewidth="40" tileheight="40" infinite="0" nextlayerid="14" nextobjectid="66">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="92" height="70" tilewidth="40" tileheight="40" infinite="0" nextlayerid="15" nextobjectid="72">
  <editorsettings>
   <export target="data.lua" format="lua"/>
  </editorsettings>
@@ -309,6 +309,24 @@
   <object id="7" name="spawn" x="2280" y="280">
    <point/>
   </object>
+  <object id="66" x="1980" y="2440">
+   <point/>
+  </object>
+  <object id="71" x="2840" y="2200">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="14" name="climbing" class="objects">
+  <object id="48" name="climbarea" x="1960" y="2160" width="40" height="160"/>
+  <object id="49" name="climbarea" x="2000" y="2160" width="160" height="80"/>
+  <object id="50" name="climbarea" x="2080" y="2040" width="80" height="80"/>
+  <object id="51" name="climbarea" x="2160" y="2040" width="80" height="40"/>
+  <object id="52" name="climbarea" x="2240" y="2040" width="80" height="80"/>
+  <object id="53" name="climbarea" x="2480" y="2080" width="160" height="40"/>
+  <object id="54" name="climbarea" x="2560" y="1960" width="80" height="120"/>
+  <object id="57" name="climbarea" x="2640" y="1960" width="160" height="80"/>
+  <object id="58" name="climbarea" x="2800" y="1960" width="80" height="120"/>
+  <object id="62" name="climbareaslip" x="2360" y="2080" width="120" height="40"/>
  </objectgroup>
  <objectgroup id="9" name="objects">
   <object id="8" name="savepoint" x="2360" y="160">
@@ -320,32 +338,39 @@
   <object id="9" name="slidearea" x="2040" y="760" width="120" height="320"/>
   <object id="18" name="slidearea" x="80" y="1320" width="120" height="520"/>
   <object id="47" name="slidearea" x="2800" y="2160" width="80" height="280"/>
-  <object id="48" name="climbarea" x="1960" y="2160" width="40" height="120"/>
-  <object id="49" name="climbarea" x="2000" y="2160" width="160" height="80"/>
-  <object id="50" name="climbarea" x="2080" y="2040" width="80" height="80"/>
-  <object id="51" name="climbarea" x="2160" y="2040" width="80" height="40"/>
-  <object id="52" name="climbarea" x="2240" y="2040" width="80" height="80"/>
-  <object id="53" name="climbarea" x="2480" y="2080" width="160" height="40"/>
-  <object id="54" name="climbarea" x="2560" y="1960" width="80" height="120"/>
-  <object id="57" name="climbarea" x="2640" y="1960" width="160" height="80"/>
-  <object id="58" name="climbarea" x="2800" y="1960" width="80" height="40"/>
-  <object id="59" name="climbarea" x="2800" y="2000" width="40" height="40"/>
-  <object id="61" name="climbarea" x="1960" y="2280" width="40" height="40"/>
-  <object id="60" name="climbarea" x="2840" y="2000" width="40" height="40"/>
-  <object id="62" name="climbareaslip" x="2360" y="2080" width="120" height="40"/>
-  <object id="63" name="climbentry" x="2800" y="2040" width="80" height="40">
+  <object id="61" name="climbexit" x="1960" y="2280" width="40" height="40">
    <properties>
-    <property name="area" type="object" value="59"/>
+    <property name="target" type="object" value="66"/>
    </properties>
   </object>
   <object id="64" name="climbentry" x="1960" y="2320" width="40" height="40">
    <properties>
-    <property name="area" type="object" value="61"/>
+    <property name="target" type="object" value="61"/>
    </properties>
   </object>
   <object id="65" name="script" x="2240" y="2760" width="200" height="40">
    <properties>
     <property name="cutscene" value="forest.secret"/>
+   </properties>
+  </object>
+  <object id="67" name="climbexit" x="2800" y="2000" width="40" height="40">
+   <properties>
+    <property name="target" type="object" value="71"/>
+   </properties>
+  </object>
+  <object id="68" name="climbentry" x="2800" y="2040" width="40" height="40">
+   <properties>
+    <property name="target" type="object" value="67"/>
+   </properties>
+  </object>
+  <object id="69" name="climbexit" x="2840" y="2000" width="40" height="40">
+   <properties>
+    <property name="target" type="object" value="71"/>
+   </properties>
+  </object>
+  <object id="70" name="climbentry" x="2840" y="2040" width="40" height="40">
+   <properties>
+    <property name="target" type="object" value="69"/>
    </properties>
   </object>
  </objectgroup>

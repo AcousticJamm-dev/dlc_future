@@ -1,13 +1,5 @@
 ---@class Event.climbarea : Event
-local event, super = Class(Event, "climbareafall")
-
-function event:init(data)
-    super.init(self, data)
-    local properties = data and data.properties or {}
-    self.climbable = true
-	self.falldir = "down"
-	self.fallingtimer = 12
-end
+local event, super = Class(ClimbArea, "climbareafall")
 
 function event:draw()
     super.draw(self)
@@ -23,8 +15,7 @@ function event:draw()
     end
 end
 
-function event:onClimbEnter(player)
-	Assets.playSound("motor_upper_2", 0.6, 1.2)
+function event:onClimbMove(player)
 	local dust = Sprite("effects/slide_dust")
 	dust:play(1 / 15, false, function () dust:remove() end)
 	dust:setOrigin(0.5, 0.5)
@@ -37,10 +28,7 @@ function event:onClimbEnter(player)
 		dust.x = self.world.map.cyltower.tower_x
 	end
 	self.world:addChild(dust)
-    player.falldir = self.falldir
-	player.falling = 1
-	player.fallingtimer = self.fallingtimer
-	player.cancel = 1
+    player:climbFall(10)
 end
 
 return event

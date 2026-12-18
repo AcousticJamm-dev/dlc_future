@@ -75,8 +75,7 @@
     },
 	
 	"sharedlibs": [
-        "status_core",
-        "chapter4lib"
+        "status_core"
     ],
 
     // Config values for the engine and any libraries you may have.

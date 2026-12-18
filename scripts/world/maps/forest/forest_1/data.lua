@@ -1,7 +1,7 @@
 return {
   version = "1.10",
   luaversion = "5.1",
-  tiledversion = "1.12.1",
+  tiledversion = "1.12.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -9,8 +9,8 @@ return {
   height = 70,
   tilewidth = 40,
   tileheight = 40,
-  nextlayerid = 14,
-  nextobjectid = 66,
+  nextlayerid = 15,
+  nextobjectid = 72,
   properties = {
     ["music"] = "bird",
     ["name"] = "Forest - Beginning"
@@ -19,8 +19,7 @@ return {
     {
       name = "forest",
       firstgid = 1,
-      filename = "../../../tilesets/forest.tsx",
-      exportfilename = "../../../tilesets/forest.lua"
+      filename = "../../../tilesets/forest.tsx"
     },
     {
       name = "rounded_edges",
@@ -416,15 +415,43 @@ return {
           opacity = 1,
           visible = true,
           properties = {}
+        },
+        {
+          id = 66,
+          name = "",
+          type = "",
+          shape = "point",
+          x = 1980,
+          y = 2440,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 71,
+          name = "",
+          type = "",
+          shape = "point",
+          x = 2840,
+          y = 2200,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
         }
       }
     },
     {
       type = "objectgroup",
       draworder = "topdown",
-      id = 9,
-      name = "objects",
-      class = "",
+      id = 14,
+      name = "climbing",
+      class = "objects",
       visible = true,
       opacity = 1,
       offsetx = 0,
@@ -434,64 +461,6 @@ return {
       properties = {},
       objects = {
         {
-          id = 8,
-          name = "savepoint",
-          type = "",
-          shape = "point",
-          x = 2360,
-          y = 160,
-          width = 0,
-          height = 0,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {
-            ["text1"] = "* The power of a new adventure shines within you."
-          }
-        },
-        {
-          id = 9,
-          name = "slidearea",
-          type = "",
-          shape = "rectangle",
-          x = 2040,
-          y = 760,
-          width = 120,
-          height = 320,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 18,
-          name = "slidearea",
-          type = "",
-          shape = "rectangle",
-          x = 80,
-          y = 1320,
-          width = 120,
-          height = 520,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 47,
-          name = "slidearea",
-          type = "",
-          shape = "rectangle",
-          x = 2800,
-          y = 2160,
-          width = 80,
-          height = 280,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {}
-        },
-        {
           id = 48,
           name = "climbarea",
           type = "",
@@ -499,7 +468,7 @@ return {
           x = 1960,
           y = 2160,
           width = 40,
-          height = 120,
+          height = 160,
           rotation = 0,
           opacity = 1,
           visible = true,
@@ -611,49 +580,7 @@ return {
           x = 2800,
           y = 1960,
           width = 80,
-          height = 40,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 59,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 2800,
-          y = 2000,
-          width = 40,
-          height = 40,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 61,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 1960,
-          y = 2280,
-          width = 40,
-          height = 40,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 60,
-          name = "climbarea",
-          type = "",
-          shape = "rectangle",
-          x = 2840,
-          y = 2000,
-          width = 40,
-          height = 40,
+          height = 120,
           rotation = 0,
           opacity = 1,
           visible = true,
@@ -672,21 +599,95 @@ return {
           opacity = 1,
           visible = true,
           properties = {}
+        }
+      }
+    },
+    {
+      type = "objectgroup",
+      draworder = "topdown",
+      id = 9,
+      name = "objects",
+      class = "",
+      visible = true,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
+      properties = {},
+      objects = {
+        {
+          id = 8,
+          name = "savepoint",
+          type = "",
+          shape = "point",
+          x = 2360,
+          y = 160,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["text1"] = "* The power of a new adventure shines within you."
+          }
         },
         {
-          id = 63,
-          name = "climbentry",
+          id = 9,
+          name = "slidearea",
+          type = "",
+          shape = "rectangle",
+          x = 2040,
+          y = 760,
+          width = 120,
+          height = 320,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 18,
+          name = "slidearea",
+          type = "",
+          shape = "rectangle",
+          x = 80,
+          y = 1320,
+          width = 120,
+          height = 520,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 47,
+          name = "slidearea",
           type = "",
           shape = "rectangle",
           x = 2800,
-          y = 2040,
+          y = 2160,
           width = 80,
+          height = 280,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 61,
+          name = "climbexit",
+          type = "",
+          shape = "rectangle",
+          x = 1960,
+          y = 2280,
+          width = 40,
           height = 40,
           rotation = 0,
           opacity = 1,
           visible = true,
           properties = {
-            ["area"] = { id = 59 }
+            ["target"] = { id = 66 }
           }
         },
         {
@@ -702,7 +703,7 @@ return {
           opacity = 1,
           visible = true,
           properties = {
-            ["area"] = { id = 61 }
+            ["target"] = { id = 61 }
           }
         },
         {
@@ -719,6 +720,70 @@ return {
           visible = true,
           properties = {
             ["cutscene"] = "forest.secret"
+          }
+        },
+        {
+          id = 67,
+          name = "climbexit",
+          type = "",
+          shape = "rectangle",
+          x = 2800,
+          y = 2000,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["target"] = { id = 71 }
+          }
+        },
+        {
+          id = 68,
+          name = "climbentry",
+          type = "",
+          shape = "rectangle",
+          x = 2800,
+          y = 2040,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["target"] = { id = 67 }
+          }
+        },
+        {
+          id = 69,
+          name = "climbexit",
+          type = "",
+          shape = "rectangle",
+          x = 2840,
+          y = 2000,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["target"] = { id = 71 }
+          }
+        },
+        {
+          id = 70,
+          name = "climbentry",
+          type = "",
+          shape = "rectangle",
+          x = 2840,
+          y = 2040,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["target"] = { id = 69 }
           }
         }
       }

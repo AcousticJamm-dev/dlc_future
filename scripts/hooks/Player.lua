@@ -9,6 +9,9 @@ function Player:init(chara, x, y)
 	self.ind_x = 1
     self.slip_dust_timer = 0
 	
+	self.slide_sound = Assets.newSound("paper_surf")
+    self.slide_sound:setLooping(true)
+	
 	self.state_manager:addState("WINDWALK", { update = self.updateWindWalk })
 end
 
@@ -22,18 +25,25 @@ function Player:beginClimbSlip(last_state)
 		self.world.camera:setState("STATIC")
 	end
 	self.slide_sound:setVolume(0.6)
-    self.slide_sound:setPitch(1.5)
+    -- self.slide_sound:setPitch(1.5)
     self.slide_sound:play()
-	self.faceslip = ((self.facing == "left") and -1) or 1
-	self:setSprite("climb/climb")
+	self.faceslip = ((self.climb_state.direction == "left") and -1) or 1
+	self:setSprite("climb/climbing")
+	self.sprite.y = self.sprite.y + self.sprite.height - 10
 	self.loc_x = self.x
 	self.ind_x = 1
+	
+	for _, follower in ipairs(Game.world.followers) do
+        follower.alpha = 0
+        follower.visible = false
+    end
 end
 
 function Player:endClimbSlip(next_state)
     self.slide_sound:stop()
 	self.slide_sound:setVolume(1)
     self.slide_sound:setPitch(1)
+	self.sprite.y = self.sprite.y - self.sprite.height + 10
 	local colliding = false
 	for k,v in ipairs(Game.world:getEvents("climbarea")) do
 		if self.collider:collidesWith(v.collider) then
