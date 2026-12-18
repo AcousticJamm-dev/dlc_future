@@ -1,7 +1,7 @@
 return {
-  version = "1.10",
+  version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.12.2",
+  tiledversion = "1.12.1",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 8,
-  nextobjectid = 22,
+  nextobjectid = 45,
   properties = {
     ["music"] = "future_world",
     ["name"] = "Ruined Hub - The Tower"
@@ -218,9 +218,9 @@ return {
           type = "climbarea",
           shape = "rectangle",
           x = 160,
-          y = -40,
+          y = 0,
           width = 120,
-          height = 160,
+          height = 120,
           rotation = 0,
           opacity = 1,
           visible = true,
@@ -264,9 +264,9 @@ return {
           type = "",
           shape = "rectangle",
           x = 160,
-          y = -40,
+          y = 0,
           width = 120,
-          height = 40,
+          height = 20,
           rotation = 0,
           opacity = 1,
           visible = true,
@@ -323,6 +323,34 @@ return {
           properties = {
             ["target"] = { id = 21 }
           }
+        },
+        {
+          id = 23,
+          name = "susie",
+          type = "",
+          shape = "point",
+          x = 220,
+          y = 20,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 24,
+          name = "variable",
+          type = "",
+          shape = "point",
+          x = 220,
+          y = -20,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
         }
       }
     },
@@ -346,13 +374,15 @@ return {
           type = "",
           shape = "point",
           x = 220,
-          y = 40,
+          y = 60,
           width = 0,
           height = 0,
           rotation = 0,
           opacity = 1,
           visible = true,
-          properties = {}
+          properties = {
+            ["player_state"] = "CLIMB"
+          }
         },
         {
           id = 14,
