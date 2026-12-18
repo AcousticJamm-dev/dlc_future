@@ -23,15 +23,23 @@ function spell:init()
     self.tags = {}
 end
 
+local function getBellHealth()
+	local health_total = 0
+	for _, v in ipairs(Game.battle.bells) do
+		health_total = health_total + v
+	end
+	return health_total
+end
+
 function spell:getBattleDescription()
-    if #Game.battle.bells > 0 then
+    if getBellHealth() > 0 then
         return "Already\nActive"
     end
     return self.effect
 end
 
 function spell:isUsable(chara)
-    if #Game.battle.bells > 0 then
+    if getBellHealth() > 0 then
         return false
     end
     return self.usable
