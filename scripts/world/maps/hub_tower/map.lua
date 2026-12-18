@@ -18,6 +18,13 @@ function DeadHubTower:onEnter()
 	if Game:getFlag("towerSpawnClimbParty", false) then
 		Game.world.map:spawnClimbingParty(false)
 	end
+    if self.cyltower then
+        self.world.player.onrotatingtower = true
+		self.world.player.falseloop = true
+		self.world.player.falseloopx = {}
+		self.world.player.falseloopx[1] = 0
+		self.world.player.falseloopx[2] = self.cyltower.tower_circumference
+    end
 end
 
 function DeadHubTower:onExit()

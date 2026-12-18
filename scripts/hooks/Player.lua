@@ -44,14 +44,7 @@ function Player:endClimbSlip(next_state)
 	self.slide_sound:setVolume(1)
     self.slide_sound:setPitch(1)
 	self.sprite.y = self.sprite.y - self.sprite.height + 10
-	local colliding = false
-	for k,v in ipairs(Game.world:getEvents("climbarea")) do
-		if self.collider:collidesWith(v.collider) then
-			colliding = true
-		end
-	end
-	
-	if not colliding then
+	if not self.climb_state:isOverlappingClimbable(ClimbArea) then
 		Assets.playSound("motor_upper_2", 0.6, 1.2)
 		self.falldir = "down"
 		self.falling = 1
@@ -60,15 +53,20 @@ function Player:endClimbSlip(next_state)
 	end
 end
 
+function Player:isClimbing()
+    return self.state_manager.state == "CLIMB" or self.state_manager.state == "CLIMBSLIP"
+end
+
 function Player:updateClimbSlip()
 	self.x = self.x + (8 * self.faceslip) * DTMULT
 	if self.falseloop then
 		self.x = MathUtils.wrap(self.x, self.falseloopx[1], self.falseloopx[2])
 	end
 	
+    Object.startCache()
 	if self.faceslip > 0 then
 		if self.x >= self.loc_x + (self.ind_x * 40) then
-			if not self.collider:collidesWith(self.slippery.collider) then
+			if not self:meetsObject(self.slippery) then
 				self.x = self.loc_x + (self.ind_x * 40)
 				self:setState("CLIMB")
 			else
@@ -77,7 +75,7 @@ function Player:updateClimbSlip()
 		end
 	else
 		if self.x <= self.loc_x - (self.ind_x * 40) then
-			if not self.collider:collidesWith(self.slippery.collider) then
+			if not self:meetsObject(self.slippery) then
 				self.x = self.loc_x - (self.ind_x * 40)
 				self:setState("CLIMB")
 			else
@@ -85,6 +83,7 @@ function Player:updateClimbSlip()
 			end
 		end
 	end
+    Object.endCache()
     self:updateClimbSlipDust()
 end
 
@@ -136,7 +135,7 @@ function Player:updateClimbSlipDust()
 		dust:setScale(2, 2)
 		local dust_x = self.x
 		local dust_y = self.y - 24 + MathUtils.random(-4, 4)
-		if self.onrotatingtower then
+		if Game.world.map.cyltower then
 			dust_x = self.world.map.cyltower.tower_x
 			dust.physics.speed_x = -8 * self.faceslip
 		end

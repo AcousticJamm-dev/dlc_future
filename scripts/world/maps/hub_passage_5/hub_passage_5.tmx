@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="8" nextobjectid="22">
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="8" nextobjectid="45">
  <editorsettings>
   <export target="data.lua" format="lua"/>
  </editorsettings>
@@ -36,7 +36,7 @@
   <object id="8" type="climbarea" x="640" y="120" width="40" height="80"/>
   <object id="9" type="climbarea" x="560" y="80" width="120" height="40"/>
   <object id="10" type="climbarea" x="360" y="80" width="120" height="40"/>
-  <object id="11" type="climbarea" x="160" y="-40" width="120" height="160"/>
+  <object id="11" type="climbarea" x="160" y="0" width="120" height="120"/>
  </objectgroup>
  <objectgroup id="3" name="objects">
   <object id="7" name="climbentry" x="640" y="200" width="40" height="40">
@@ -44,7 +44,7 @@
     <property name="target" type="object" value="20"/>
    </properties>
   </object>
-  <object id="12" name="transition" x="160" y="-40" width="120" height="40">
+  <object id="12" name="transition" x="160" y="0" width="120" height="20">
    <properties>
     <property name="map" value="hub_tower"/>
     <property name="marker" value="passageway_5"/>
@@ -66,9 +66,18 @@
     <property name="target" type="object" value="21"/>
    </properties>
   </object>
+  <object id="23" name="susie" x="220" y="20">
+   <point/>
+  </object>
+  <object id="24" name="variable" x="220" y="-20">
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="4" name="markers">
-  <object id="13" name="hub_tower" x="220" y="40">
+  <object id="13" name="hub_tower" x="220" y="60">
+   <properties>
+    <property name="player_state" value="CLIMB"/>
+   </properties>
    <point/>
   </object>
   <object id="14" name="passageway_4" x="820" y="40">
