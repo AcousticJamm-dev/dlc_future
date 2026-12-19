@@ -67,12 +67,18 @@ function ShopCutscene:update()
         if sk.x == target[1] and sk.y == target[2] then
             table.insert(done_moving, sk)
         end
-        local tx = MathUtils.approach(sk.x, target[1], target[3] * DTMULT)
-        local ty = MathUtils.approach(sk.y, target[2], target[3] * DTMULT)
+        local tx = Utils.approach(sk.x, target[1], target[3] * DTMULT)
+        local ty = Utils.approach(sk.y, target[2], target[3] * DTMULT)
         sk:setPosition(tx, ty)
     end
     for _,v in ipairs(done_moving) do
         self.move_targets[v] = nil
+    end
+	
+	if Game.shop.shopkeeper.talk_sprite then
+        self.textbox.text.talk_sprite = Game.shop.shopkeeper.sprite
+    else
+        self.textbox.text.talk_sprite = nil
     end
 
     super.update(self)
@@ -197,7 +203,7 @@ function ShopCutscene:text(text, portrait, actor, options)
         else
             self.textbox:setFont(options["font"])
         end
-	else
+	elseif Game.shop and Game.shop.shopkeeper and Game.shop.shopkeeper:getActor() then
 		self.textbox:setFont(Game.shop.shopkeeper:getActor():getFont() or "main_mono")
     end
 

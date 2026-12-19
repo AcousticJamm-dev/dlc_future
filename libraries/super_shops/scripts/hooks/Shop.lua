@@ -1,4 +1,4 @@
-local Shop, super = Class(Shop)
+local Shop, super = Utils.hookScript(Shop)
 
 function Shop:init()
 	super.init(self)
@@ -91,7 +91,7 @@ function Shop:init()
     -- Shown when you refuse to buy something
     self.loyalty_refuse_text = "Loyal\nrefused\ntext"
     -- Shown when you buy something
-    self.loyalty_text = "Loyal text"
+    self.loyalty_texti = "Loyal text"
     -- Shown when you buy something and it goes in your storage
     self.loyalty_storage_text = "Storage\nloyal text"
     -- Shown when you don't have enough money to buy something
@@ -224,7 +224,7 @@ function Shop:denySellDialogue(reason)
 	end
 
 	self.dialogue_text.advance_callback = (function()
-		self:enterSellMenu(self.sell_options[self.sell_current_selecting])
+		self:setState("SELLMENU", "DIALOGUE")
 	end)
 end
 
@@ -305,14 +305,19 @@ end
 
 function Shop:readNote()
 	local note = {}
-	for k, v in pairs(self:getNote()) do
-		note[k] = v
-	end
-	self:setDialogueText(note)
+	local snote = self:getNote()
+	
+	if snote then
+		for k, v in pairs(snote) do
+			note[k] = v
+		end
+		
+		self:setDialogueText(note)
 
-    self.dialogue_text.advance_callback = (function()
-        self:setState("MAINMENU", "READNOTE")
-    end)
+		self.dialogue_text.advance_callback = (function()
+			self:setState("MAINMENU", "READNOTE")
+		end)
+	end
 end
 
 function Shop:handleStealing()
@@ -330,486 +335,500 @@ function Shop:handleStealing()
 end
 
 function Shop:handleStock()
-	local mult = MathUtils.random(TableUtils.unpack(self.stock_range))
-	self:setFlag("stock_money", MathUtils.round(self:getFlag("stock_money", 0) * mult, 1))
+	local mult = Utils.random(Utils.unpack(self.stock_range))
+	self:setFlag("stock_money", Utils.round(self:getFlag("stock_money", 0) * mult, 1))
 	-- "stock_list", {nil, nil, nil, nil, nil}
-	mult = MathUtils.round(100 * mult, 1)
+	mult = Utils.round(100 * mult, 1)
 	mult = mult - 100
 	local list = self:getFlag("stock_list", {nil, nil, nil, nil, nil})
-	list[1] = list[2]
-	list[2] = list[3]
-	list[3] = list[4]
-	list[4] = list[5]
-	list[5] = mult
+	list[5] = list[4]
+	list[4] = list[3]
+	list[3] = list[2]
+	list[2] = list[1]
+	list[1] = mult
 	self:setFlag("stock_list", list)
 end
 
-function Shop:onKeyPressed(key, is_repeat)
-	if self.state == "BUYMENU" and self.buy_confirming and Input.isConfirm(key) and self.deny_item[self.items[self.current_selecting].item.id] then
-		self:denyItemDialogue(self.items[self.current_selecting].item.id)
+function Shop:processBuyConfirmInput()
+    if Input.pressed("confirm") and self.deny_item[self.items[self.current_selected_item].item.id] then
+		self:denyItemDialogue(self.items[self.current_selected_item].item.id)
 		return
 	end
 	
-	if self.state == "SELLING" and Input.isConfirm(key) and self.deny_sell[Game.inventory:getStorage(self.state_reason[2])[self.item_current_selecting].id] then
-		self:denySellDialogue(Game.inventory:getStorage(self.state_reason[2])[self.item_current_selecting].id)
+	super.processBuyConfirmInput(self)
+end
+
+function Shop:processSellConfirmInput()
+    if Input.pressed("confirm") and self.deny_sell[Game.inventory:getStorage(self.selected_storage)[self.current_selected_item].id] then
+		self:denySellDialogue(Game.inventory:getStorage(self.selected_storage)[self.current_selected_item].id)
 		return
 	end
 	
-	if self.state == "BONUS" then
-		if not self.bonus_selected then
-			if Input.isConfirm(key) then
-				self.bonus_selected = true
-			elseif Input.is("up", key) then
-				self.current_y = self.current_y - 1
-				if self.current_y < 1 then
-					self.current_y = 1
-				end
-			elseif Input.is("down", key) then
-				self.current_y = self.current_y + 1
-				if self.current_y > self.card_height then
-					self.current_y = self.card_height
-				end
-			elseif Input.is("left", key) then
-				self.current_x = self.current_x - 1
-				if self.current_x < 1 then
-					self.current_x = 1
-				end
-			elseif Input.is("right", key) then
-				self.current_x = self.current_x + 1
-				if self.current_x > self.card_width then
-					self.current_x = self.card_width
-				end
+	super.processSellConfirmInput(self)
+end
+
+function Shop:processBonusInput()
+	if not self.bonus_selected then
+		if Input.pressed("confirm") then
+			self.bonus_selected = true
+		elseif Input.pressed("up") then
+			self.current_y = self.current_y - 1
+			if self.current_y < 1 then
+				self.current_y = 1
 			end
-		end
-	elseif self.state == "BONUSCONFIRM" then
-        if Input.isConfirm(key) and self.bonus_timer > 0.1 then
-            if self.current_x == 1 then
-				self:setState("BONUS")
-			else
-				self.bonus_money = 0
-				self:setState("MAINMENU")
+		elseif Input.pressed("down") then
+			self.current_y = self.current_y + 1
+			if self.current_y > self.card_height then
+				self.current_y = self.card_height
 			end
-		elseif Input.is("left", key) or Input.is("right", key) then
-            self.current_x = self.current_x + 1
-			if self.current_x > 2 then
+		elseif Input.pressed("left") then
+			self.current_x = self.current_x - 1
+			if self.current_x < 1 then
 				self.current_x = 1
 			end
-        end
-	elseif self.state == "STOCKVIEW" then
-        if Input.isConfirm(key) and self.bonus_timer > 0.1 then
-            if self.stock_mode ~= 2 then
-				self:setState("STOCKMODIFY")
-			else
-				self:setState("MAINMENU")
+		elseif Input.pressed("right") then
+			self.current_x = self.current_x + 1
+			if self.current_x > self.card_width then
+				self.current_x = self.card_width
 			end
-		elseif Input.isCancel(key) then
-			self:setState("MAINMENU")
-		elseif Input.is("up", key) then
-            self.stock_mode = self.stock_mode - 1
-			if self.stock_mode < 0 then
-				self.stock_mode = 0
-			end
-		elseif Input.is("down", key) then
-            self.stock_mode = self.stock_mode + 1
-			if self.stock_mode > 2 then
-				self.stock_mode = 2
-			end
-        end
-	elseif self.state == "STOCKMODIFY" then
-        if Input.isConfirm(key) and self.bonus_timer > 0.1 then
-			if self.stock_mode == 0 then		-- Deposit
-				local val = math.min(self.stock_add, Game.money)
-				Game.money = Game.money - val
-				self:setFlag("stock_money", self:getFlag("stock_money", 0) + val)
-			elseif self.stock_mode == 1 then	-- Withdraw
-				local val = math.min(self.stock_add, self:getFlag("stock_money", 0))
-				Game.money = Game.money + val
-				self:setFlag("stock_money", self:getFlag("stock_money", 0) - val)
-			else
-				error("What??? Did you do???")
-			end
-			self:setState("STOCKVIEW")
-        elseif Input.isMenu(key) then
-			if self.stock_mode == 0 then
-				self.stock_add = Game.money
-			elseif self.stock_mode == 1 then
-				self.stock_add = self:getFlag("stock_money", 0)
-			else
-				error("What??? Did you do???")
-			end
-		elseif Input.isCancel(key) then
-			self:setState("STOCKVIEW")
-		elseif Input.is("up", key) then
-            self.stock_add = self.stock_add + 10
-			local maxval = Game.money
-			if self.stock_mode == 1 then
-				maxval = self:getFlag("stock_money", 0)
-			end
-			if self.stock_add > maxval then
-				self.stock_add = maxval
-			end
-		elseif Input.is("down", key) then
-            self.stock_add = self.stock_add - 10
-			if self.stock_add < 0 then
-				self.stock_add = 0
-			end
-		elseif Input.is("right", key) then
-            self.stock_add = self.stock_add + 1
-			local maxval = Game.money
-			if self.stock_mode == 1 then
-				maxval = self:getFlag("stock_money", 0)
-			end
-			if self.stock_add > maxval then
-				self.stock_add = maxval
-			end
-		elseif Input.is("left", key) then
-            self.stock_add = self.stock_add - 1
-			if self.stock_add < 0 then
-				self.stock_add = 0
-			end
-        end
-    elseif self.state == "BOUNTIES" then
-        local old_selecting = self.current_selecting
-        if Input.isConfirm(key) and self.bonus_timer > 0.1 then
-            if self.current_selecting == math.max(#self.bounties, 4) + 1 then
-                self:setState("MAINMENU")
-            elseif self.bounties[self.current_selecting] then
-                if Game:getFlag(self.bounties[self.current_selecting].flag) and not self.bounties[self.current_selecting].claimed then
-					Game:setFlag(self.bounties[self.current_selecting].flag .. "_claimed", true)
-					Game.money = Game.money + self.bounties[self.current_selecting].reward
-					self.bounties[self.current_selecting].claimed = true
-					Assets.playSound("locker")
-				end
-            end
-        elseif Input.isCancel(key) then
-            self:setState("MAINMENU")
-        elseif Input.is("up", key) then
-            self.current_selecting = self.current_selecting - 1
-            if (self.current_selecting <= 0) then
-                self.current_selecting = math.max(#self.bounties, 4) + 1
-            end
-        elseif Input.is("down", key) then
-            self.current_selecting = self.current_selecting + 1
-            if (self.current_selecting > math.max(#self.bounties, 4) + 1) then
-                self.current_selecting = 1
-            end
-        end
-        if Input.is("up", key) or Input.is("down", key) then
-            if self.current_selecting >= #self.bounties + 1 then
-                self.box_ease_timer = 0
-                self.box_ease_beginning = self.info_box.height
-                self.box_ease_top = -8
-                self.box_ease_method = "linear"
-                self.box_ease_multiplier = 8
-            elseif (old_selecting >= #self.bounties + 1) and (self.current_selecting <= #self.bounties) then
-                self.box_ease_timer = 0
-                self.box_ease_beginning = self.info_box.height
-                self.box_ease_top = 220 - 48
-                self.box_ease_method = "outExpo"
-                self.box_ease_multiplier = 1
-            end
-        end
-    elseif self.state == "TRADING" then
-        local old_selecting = self.current_selecting
-        if Input.isConfirm(key) and self.bonus_timer > 0.1 then
-            if self.current_selecting == math.max(#self.trades, 4) + 1 then
-                self:setState("MAINMENU")
-            elseif self.trades[self.current_selecting] then
-				if Game.inventory:hasItem(self.trades[self.current_selecting].from) then
-					Game.inventory:replaceItem(self.trades[self.current_selecting].from, self.trades[self.current_selecting].to)
-					self.current_trade_text = self.trade_succeed
-					Assets.playSound("locker")
-				else
-					self.current_trade_text = self.trade_fail
-				end
-			else
-				self.current_trade_text = self.trade_empty
-            end
-        elseif Input.isCancel(key) then
-            self:setState("MAINMENU")
-        elseif Input.is("up", key) then
-            self.current_selecting = self.current_selecting - 1
-            if (self.current_selecting <= 0) then
-                self.current_selecting = math.max(#self.trades, 4) + 1
-            end
-        elseif Input.is("down", key) then
-            self.current_selecting = self.current_selecting + 1
-            if (self.current_selecting > math.max(#self.trades, 4) + 1) then
-                self.current_selecting = 1
-            end
-        end
-	elseif self.state == "LOYALTYMENU" then
-        if self.loyalty_confirming then
-            if Input.isConfirm(key) then
-                self.loyalty_confirming = false
-                local current_item = self.loyalty_items[self.current_selecting]
-                if self.current_selecting_choice == 1 then
-                    self:buyItemLoyalty(current_item)
-                elseif self.current_selecting_choice == 2 then
-                    self:setRightText(self.loyalty_refuse_text)
-                else
-                    self:setRightText("What?????[wait:5]\ndid you\ndo????")
-                end
-            elseif Input.isCancel(key) then
-                self.loyalty_confirming = false
-                self:setRightText(self.loyalty_refuse_text)
-            elseif Input.is("up", key) or Input.is("down", key) then
-                if self.current_selecting_choice == 1 then
-                    self.current_selecting_choice = 2
-                else
-                    self.current_selecting_choice = 1
-                end
-            end
-        else
-            local old_selecting = self.current_selecting
-            if Input.isConfirm(key) then
-                if self.current_selecting == math.max(#self.items, 4) + 1 then
-                    self:setState("MAINMENU")
-                elseif self.loyalty_items[self.current_selecting] then
-                    if self.loyalty_items[self.current_selecting].options["stock"] then
-                        if self.loyalty_items[self.current_selecting].options["stock"] <= 0 then
-                            return
-                        end
-                    end
-                    self.loyalty_confirming = true
-                    self.current_selecting_choice = 1
-                    self:setRightText("")
-                end
-            elseif Input.isCancel(key) then
-                self:setState("MAINMENU")
-            elseif Input.is("up", key) then
-                self.current_selecting = self.current_selecting - 1
-                if (self.current_selecting <= 0) then
-                    self.current_selecting = math.max(#self.loyalty_items, 4) + 1
-                end
-            elseif Input.is("down", key) then
-                self.current_selecting = self.current_selecting + 1
-                if (self.current_selecting > math.max(#self.loyalty_items, 4) + 1) then
-                    self.current_selecting = 1
-                end
-            end
-            if Input.is("up", key) or Input.is("down", key) then
-                if self.current_selecting >= #self.loyalty_items + 1 then
-                    self.box_ease_timer = 0
-                    self.box_ease_beginning = self.info_box.height
-                    self.box_ease_top = -8
-                    self.box_ease_method = "linear"
-                    self.box_ease_multiplier = 8
-                elseif (old_selecting >= #self.loyalty_items + 1) and (self.current_selecting <= #self.loyalty_items) then
-                    self.box_ease_timer = 0
-                    self.box_ease_beginning = self.info_box.height
-                    self.box_ease_top = 220 - 48
-                    self.box_ease_method = "outExpo"
-                    self.box_ease_multiplier = 1
-                end
-            end
-        end
+		end
 	end
+end
 
-	super.onKeyPressed(self, key, is_repeat)
+function Shop:processBonusConfirmInput()
+	if Input.pressed("confirm") and self.bonus_timer > 0.1 then
+        if self.current_x == 1 then
+			self:setState("BONUS")
+		else
+			self.bonus_money = 0
+			self:setState("MAINMENU")
+		end
+	elseif Input.pressed("left") or Input.pressed("right") then
+        self.current_x = self.current_x + 1
+		if self.current_x > 2 then
+			self.current_x = 1
+		end
+    end
+end
+
+function Shop:processStockViewInput()
+	if Input.pressed("confirm") and self.bonus_timer > 0.1 then
+        if self.stock_mode ~= 2 then
+			self:setState("STOCKMODIFY")
+		else
+			self:setState("MAINMENU")
+		end
+	elseif Input.pressed("cancel") then
+		self:setState("MAINMENU")
+	elseif Input.pressed("up") then
+        self.stock_mode = self.stock_mode - 1
+		if self.stock_mode < 0 then
+			self.stock_mode = 0
+		end
+	elseif Input.pressed("down") then
+        self.stock_mode = self.stock_mode + 1
+		if self.stock_mode > 2 then
+			self.stock_mode = 2
+		end
+    end
+end
+
+function Shop:processStockModifyInput()
+	if Input.pressed("confirm") and self.bonus_timer > 0.1 then
+		if self.stock_mode == 0 then		-- Deposit
+			local val = math.min(self.stock_add, Game.money)
+			Game.money = Game.money - val
+			self:setFlag("stock_money", self:getFlag("stock_money", 0) + val)
+		elseif self.stock_mode == 1 then	-- Withdraw
+			local val = math.min(self.stock_add, self:getFlag("stock_money", 0))
+			Game.money = Game.money + val
+			self:setFlag("stock_money", self:getFlag("stock_money", 0) - val)
+		else								-- what???
+			error("What??? Did you do??? (Super Shops Edition)")
+		end
+		self:setState("STOCKVIEW")
+    elseif Input.pressed("menu") then
+		if self.stock_mode == 0 then
+			self.stock_add = Game.money
+		elseif self.stock_mode == 1 then
+			self.stock_add = self:getFlag("stock_money", 0)
+		else
+			error("What??? Did you do??? (Super Shops Edition)")
+		end
+	elseif Input.pressed("cancel") then
+		self:setState("STOCKVIEW")
+	elseif Input.pressed("up") then
+        self.stock_add = self.stock_add + 10
+		local maxval = Game.money
+		if self.stock_mode == 1 then
+			maxval = self:getFlag("stock_money", 0)
+		end
+		if self.stock_add > maxval then
+			self.stock_add = maxval
+		end
+	elseif Input.pressed("down") then
+        self.stock_add = self.stock_add - 10
+		if self.stock_add < 0 then
+			self.stock_add = 0
+		end
+	elseif Input.pressed("right") then
+        self.stock_add = self.stock_add + 1
+		local maxval = Game.money
+		if self.stock_mode == 1 then
+			maxval = self:getFlag("stock_money", 0)
+		end
+		if self.stock_add > maxval then
+			self.stock_add = maxval
+		end
+	elseif Input.pressed("left") then
+        self.stock_add = self.stock_add - 1
+		if self.stock_add < 0 then
+			self.stock_add = 0
+		end
+    end
+end
+
+function Shop:processBountiesInput()
+	local old_selecting = self.current_selected_item
+    if Input.pressed("confirm") and self.bonus_timer > 0.1 then
+        if self.current_selected_item == math.max(#self.bounties, 4) + 1 then
+            self:setState("MAINMENU")
+        elseif self.bounties[self.current_selected_item] then
+            if Game:getFlag(self.bounties[self.current_selected_item].flag) and not self.bounties[self.current_selected_item].claimed then
+				Game:setFlag(self.bounties[self.current_selected_item].flag .. "_claimed", true)
+				Game.money = Game.money + self.bounties[self.current_selected_item].reward
+				self.bounties[self.current_selected_item].claimed = true
+				Assets.playSound("locker")
+			end
+        end
+    elseif Input.pressed("cancel") then
+        self:setState("MAINMENU")
+    elseif Input.pressed("up") then
+        self.current_selected_item = self.current_selected_item - 1
+        if (self.current_selected_item <= 0) then
+            self.current_selected_item = math.max(#self.bounties, 4) + 1
+        end
+    elseif Input.pressed("down") then
+        self.current_selected_item = self.current_selected_item + 1
+        if (self.current_selected_item > math.max(#self.bounties, 4) + 1) then
+            self.current_selected_item = 1
+        end
+    end
+    if Input.pressed("up") or Input.pressed("down") then
+        if self.current_selected_item >= #self.bounties + 1 then
+            self.expand_box = false
+        elseif (old_selecting >= #self.bounties + 1) and (self.current_selected_item <= #self.bounties) then
+            self.expand_box = true
+        end
+    end
+end
+
+function Shop:processTradingInput()
+	local old_selecting = self.current_selected_item
+    if Input.pressed("confirm") and self.bonus_timer > 0.1 then
+        if self.current_selected_item == math.max(#self.trades, 4) + 1 then
+            self:setState("MAINMENU")
+        elseif self.trades[self.current_selected_item] then
+			if Game.inventory:hasItem(self.trades[self.current_selected_item].from) then
+				Game.inventory:replaceItem(self.trades[self.current_selected_item].from, self.trades[self.current_selected_item].to)
+				self.current_trade_text = self.trade_succeed
+				Assets.playSound("locker")
+			else
+				self.current_trade_text = self.trade_fail
+			end
+		else
+			self.current_trade_text = self.trade_empty
+        end
+    elseif Input.pressed("cancel") then
+        self:setState("MAINMENU")
+    elseif Input.pressed("up") then
+        self.current_selected_item = self.current_selected_item - 1
+        if (self.current_selected_item <= 0) then
+            self.current_selected_item = math.max(#self.trades, 4) + 1
+        end
+    elseif Input.pressed("down") then
+        self.current_selected_item = self.current_selected_item + 1
+        if (self.current_selected_item > math.max(#self.trades, 4) + 1) then
+            self.current_selected_item = 1
+        end
+    end
+end
+
+function Shop:processLoyaltyConfirmInput()
+	if Input.pressed("confirm") and self.bonus_timer > 0.1 then
+        self:setState("LOYALTYMENU")
+        local current_item = self.loyalty_items[self.current_selected_item]
+        if self.current_selecting_choice == 1 then
+            self:buyItemLoyalty(current_item)
+        else
+            self:setRightText(self.buy_refuse_text)
+        end
+    elseif Input.pressed("cancel") then
+        self:setState("LOYALTYMENU")
+        self:setRightText(self.buy_refuse_text)
+    elseif Input.pressed("up") or Input.pressed("down") then
+        if self.current_selecting_choice == 1 then
+            self.current_selecting_choice = 2
+        else
+            self.current_selecting_choice = 1
+        end
+    end
+end
+
+function Shop:processLoyaltyMenuInput()
+    local old_selecting = self.current_selected_item
+
+    if Input.pressed("confirm") and self.bonus_timer > 0.1 then
+        if self.current_selected_item == math.max(#self.items, 4) + 1 then
+            self:setState("MAINMENU")
+        elseif self.items[self.current_selected_item] then
+            if self.items[self.current_selected_item].options["stock"] then
+                if self.items[self.current_selected_item].options["stock"] <= 0 then
+                    return
+                end
+            end
+            self:setState("LOYALTYCONFIRM")
+            self.current_selecting_choice = 1
+            self:setRightText("")
+        end
+	elseif Input.pressed("cancel") then
+        self:setState("MAINMENU")
+    elseif Input.pressed("up") then
+        self.current_selected_item = self.current_selected_item - 1
+        if (self.current_selected_item <= 0) then
+            self.current_selected_item = math.max(#self.items, 4) + 1
+        end
+        self:adjustLoyaltyScroll()
+    elseif Input.pressed("down") then
+        self.current_selected_item = self.current_selected_item + 1
+        if (self.current_selected_item > math.max(#self.items, 4) + 1) then
+            self.current_selected_item = 1
+        end
+        self:adjustLoyaltyScroll()
+    end
+	if old_selecting ~= self.current_selected_item then
+        if self.current_selected_item >= #self.items + 1 then
+            self.expand_box = false
+        elseif (old_selecting >= #self.items + 1) and (self.current_selected_item <= #self.items) then
+            self.expand_box = true
+        end
+    end
+end
+
+function Shop:processInput()
+	super.processInput(self)
+	
+	if self.state == "BONUS" then
+		self:processBonusInput()
+	elseif self.state == "BONUSCONFIRM" then
+		self:processBonusConfirmInput()
+	elseif self.state == "STOCKVIEW" then
+		self:processStockViewInput()
+	elseif self.state == "STOCKMODIFY" then
+		self:processStockModifyInput()
+	elseif self.state == "BOUNTIES" then
+		self:processBountiesInput()
+	elseif self.state == "TRADING" then
+		self:processTradingInput()
+	elseif self.state == "LOYALTYCONFIRM" then
+		self:processLoyaltyConfirmInput()
+	elseif self.state == "LOYALTYMENU" then
+		self:processLoyaltyMenuInput()
+	end
 	
 	self:updatePrices()
 end
 
+function Shop:onBonusConfirm(old)
+	self.large_box.visible = false
+    self.left_box.visible = true
+    self.right_box.visible = true
+    self.dialogue_text.width = 372
+    self.current_x = 1
+	self:setDialogueText("")
+	self:setRightText("")
+	self.bonus_timer = 0
+end
+
+function Shop:onBonus(old)
+	self.large_box.visible = false
+    self.left_box.visible = true
+    self.right_box.visible = true
+    self.dialogue_text.width = 372
+	self.current_x = 1
+	self.current_y = 1
+	self:setDialogueText("")
+	self:setRightText("Select a box!")
+	self.list = Utils.shuffle(self.list)
+	self.bonus_timer = 0
+end
+
+function Shop:onReadNote(old)
+	self.large_box.visible = true
+    self.left_box.visible = false
+    self.right_box.visible = false
+    self.dialogue_text.width = 598
+	self:readNote()
+end
+
+function Shop:onStealFromShop(old)
+	self.large_box.visible = true
+    self.left_box.visible = false
+    self.right_box.visible = false
+    self.dialogue_text.width = 598
+	self:handleStealing()
+end
+
+function Shop:onStockView(old)
+	self.large_box.visible = false
+    self.left_box.visible = true
+    self.right_box.visible = true
+    self.dialogue_text.width = 372
+    self:setDialogueText("")
+    self:setRightText("")
+	self.stock_selected = 0
+	self.bonus_timer = 0
+	self.stock_add = 0
+end
+
+function Shop:onStockModify(old)
+    self.large_box.visible = false
+    self.left_box.visible = true
+    self.right_box.visible = true
+    self.dialogue_text.width = 372
+    self:setDialogueText("")
+    self:setRightText("")
+	self.stock_selected = 0
+	self.bonus_timer = 0
+end
+
+function Shop:onBounties(old)
+	self:setDialogueText("")
+    self:setRightText("")
+    self.large_box.visible = true
+    self.left_box.visible = false
+    self.right_box.visible = false
+    self.info_box.height = -8
+    self.box_ease_timer = 0
+    self.box_ease_beginning = -8
+    self:showInfoBox()
+    self.box_ease_method = "outExpo"
+    self.box_ease_multiplier = 1
+    self.current_selected_item = 1
+	self.bonus_timer = 0
+end
+
+function Shop:onTrading(old)
+	self:setDialogueText("")
+    self:setRightText("")
+    self.large_box.visible = true
+    self.left_box.visible = false
+    self.right_box.visible = false
+    self.box_ease_timer = 0
+    self.box_ease_beginning = -8
+    self:showInfoBox()
+    self.box_ease_method = "outExpo"
+    self.box_ease_multiplier = 1
+    self.current_selected_item = 1
+	self.current_trade_text = self.trade_text
+	self.bonus_timer = 0
+end
+
+function Shop:onLoyaltyMenu(old)
+	self:setDialogueText("")
+    self:setRightText(self.loyalty_menu_text)
+    self.large_box.visible = false
+    self.left_box.visible = true
+    self.right_box.visible = true
+    self.box_ease_timer = 0
+    self.box_ease_beginning = -8
+    self:showInfoBox()
+    self.box_ease_method = "outExpo"
+    self.box_ease_multiplier = 1
+    self.current_selected_item = 1
+	self.loyalty_confirming = false
+	self.bonus_timer = 0
+end
+
+function Shop:onLoyaltyConfirmState(old)
+    self:setDialogueText("")
+    self:setRightText("")
+    self.large_box.visible = false
+    self.left_box.visible = true
+	self.bonus_timer = 0
+    self:showInfoBox()
+end
+
+function Shop:onCutscene(old)
+	self.large_box.visible = true
+    self.left_box.visible = false
+    self.right_box.visible = false
+    self.info_box.visible = false
+    self.dialogue_text.width = 598
+    self:setDialogueText("")
+    self:setRightText("")
+	self.bonus_timer = 0
+end
+
 function Shop:onStateChange(old,new)
 	Game.key_repeat = false
-	self.bonus_timer = 0
-	self.loyalty_confirming = false
 	super.onStateChange(self, old, new)
-	self.loyalty_confirming = false
-	if old == "BUYMENU" and self.bonus_money > 0 and self.bonus_game then
+	if old == "BUYMENU" and new ~= "BUYCONFIRM" and self.bonus_money > 0 and self.bonus_game then
 		self:setState("BONUSCONFIRM")
 	end
 	if new == "BONUSCONFIRM" then
-		self.large_box.visible = false
-        self.left_box.visible = true
-        self.right_box.visible = true
-        self.info_box.visible = false
-        self.dialogue_text.width = 372
-		self.current_x = 1
-		self:setDialogueText("")
-		self:setRightText("")
-		self.bonus_timer = 0
+		self:onBonusConfirm(old)
 	elseif new == "BONUS" then
-		self.large_box.visible = false
-        self.left_box.visible = true
-        self.right_box.visible = true
-        self.info_box.visible = false
-        self.dialogue_text.width = 372
-		self.current_x = 1
-		self.current_y = 1
-		self:setDialogueText("")
-		self:setRightText("Select a box!")
-		self.list = TableUtils.shuffle(self.list)
-		self.bonus_timer = 0
+		self:onBonus(old)
 	elseif old == "BONUSCONFIRM" or old == "BONUS" then
 		self.bonus_selected = false
 		self.current_x = 1
 		self.current_y = 1
 	elseif new == "READNOTE" then
-		self.large_box.visible = true
-        self.left_box.visible = false
-        self.right_box.visible = false
-        self.info_box.visible = false
-        self.dialogue_text.width = 598
-		self:readNote()
+		self:onReadNote(old)
 	elseif new == "STEALFROMSHOP" then
-		self.large_box.visible = true
-        self.left_box.visible = false
-        self.right_box.visible = false
-        self.info_box.visible = false
-        self.dialogue_text.width = 598
-		self:handleStealing()
+		self:onStealFromShop(old)
 	elseif new == "STOCKVIEW" then
-        self.large_box.visible = false
-        self.left_box.visible = true
-        self.right_box.visible = true
-        self.info_box.visible = false
-        self.dialogue_text.width = 372
-        self:setDialogueText("")
-        self:setRightText("")
-		self.stock_selected = 0
-		self.bonus_timer = 0
-		self.stock_add = 0
+        self:onStockView(old)
 	elseif new == "STOCKMODIFY" then
-        self.large_box.visible = false
-        self.left_box.visible = true
-        self.right_box.visible = true
-        self.info_box.visible = false
-        self.dialogue_text.width = 372
-        self:setDialogueText("")
-        self:setRightText("")
-		self.stock_selected = 0
-		self.bonus_timer = 0
+		self:onStockModify(old)
     elseif new == "BOUNTIES" then
-        self:setDialogueText("")
-        self:setRightText("")
-        self.large_box.visible = true
-        self.left_box.visible = false
-        self.right_box.visible = false
-        self.info_box.visible = true
-        self.info_box.height = -8
-        self.box_ease_timer = 0
-        self.box_ease_beginning = -8
-        if #self.items > 0 then
-            self.box_ease_top = 220 - 48
-        else
-            self.box_ease_top = -8
-        end
-        self.box_ease_method = "outExpo"
-        self.box_ease_multiplier = 1
-        self.current_selecting = 1
+        self:onBounties(old)
 	elseif new == "TRADING" then
-        self:setDialogueText("")
-        self:setRightText("")
-        self.large_box.visible = true
-        self.left_box.visible = false
-        self.right_box.visible = false
-        self.info_box.visible = true
-        self.info_box.height = -8
-        self.box_ease_timer = 0
-        self.box_ease_beginning = -8
-        if #self.items > 0 then
-            self.box_ease_top = 220 - 48
-        else
-            self.box_ease_top = -8
-        end
-        self.box_ease_method = "outExpo"
-        self.box_ease_multiplier = 1
-        self.current_selecting = 1
-		self.current_trade_text = self.trade_text
+        self:onTrading(old)
 	elseif new == "LOYALTYMENU" then
-        self:setDialogueText("")
-        self:setRightText(self.loyalty_menu_text)
-        self.large_box.visible = false
-        self.left_box.visible = true
-        self.right_box.visible = true
-        self.info_box.visible = true
-        self.info_box.height = -8
-        self.box_ease_timer = 0
-        self.box_ease_beginning = -8
-        if #self.items > 0 then
-            self.box_ease_top = 220 - 48
-        else
-            self.box_ease_top = -8
-        end
-        self.box_ease_method = "outExpo"
-        self.box_ease_multiplier = 1
-        self.current_selecting = 1
-		self.loyalty_confirming = false
+        self:onLoyaltyMenu(old)
+    elseif new == "LOYALTYCONFIRM" then
+        self:onLoyaltyConfirmState(old)
 	elseif new == "CUTSCENE" then
-		self.large_box.visible = true
-        self.left_box.visible = false
-        self.right_box.visible = false
-        self.info_box.visible = false
-        self.dialogue_text.width = 598
-        self:setDialogueText("")
-        self:setRightText("")
+		self:onCutscene(old)
 	end
 end
 
-function Shop:buyItem(current_item)
-    if (current_item.options["price"] or 0) > self:getMoney() then
-        self:setRightText(self.buy_too_expensive_text)
-    else
-        -- PURCHASE THE ITEM
-        -- Remove the gold
-        self:removeMoney(current_item.options["price"] or 0)
-		self:setFlag("loyalty_points", self:getFlag("loyalty_points") + current_item.options["loyalty"])
-		if self.bonus_game then
-			self.bonus_money = self.bonus_money + (current_item.options["price"] or 0)
-		end
+function Shop:adjustLoyaltyScroll()
+    local total = #self.items + 1
+    local visible = 5
 
-        -- Decrement the stock
-        if current_item.options["stock"] then
-            current_item.options["stock"] = current_item.options["stock"] - 1
-            self:setFlag(current_item.options["flag"], current_item.options["stock"])
-        end
+    self.item_offset = MathUtils.clamp(self.item_offset, self.current_selected_item - visible, self.current_selected_item - 1)
 
-        -- Add the item to the inventory
-        local new_item = Registry.createItem(current_item.item.id)
-        new_item:load(current_item.item:save())
-        if Game.inventory:addItem(new_item) then
-            -- Visual/auditorial feedback (did I spell that right?)
-            Assets.playSound("locker")
-            self:setRightText(self.buy_text)
-        else
-            -- Not enough space, oops
-            self:setRightText(self.buy_no_space_text)
-        end
+    -- clamp to valid range
+    self.item_offset = MathUtils.clamp(self.item_offset, 0, total - visible)
+
+    if total <= visible then
+        self.item_offset = 0
     end
 end
 
-function Shop:buyItemLoyalty(current_item)
-    if (current_item.options["price"] or 0) > self:getFlag("loyalty_points") then
-        self:setRightText(self.loyalty_too_expensive_text)
-    else
-        -- Decrement the stock
-        if current_item.options["stock"] then
-            current_item.options["stock"] = current_item.options["stock"] - 1
-            self:setFlag(current_item.options["flag"], current_item.options["stock"])
-        end
+function Shop:updateStates()
+	super.updateStates(self)
+	
+	-- if self.state == "LOYALTYMENU" or self.state == "LOYALTYCONFIRM" or self.state == "BOUNTIES" or self.state == "TRADING" then
+        -- self:updateExpandingBox()
 
-        -- Add the item to the inventory
-        local new_item = Registry.createItem(current_item.item.id)
-        new_item:load(current_item.item:save())
-        if Game.inventory:addItem(new_item) then
-            -- Visual/auditorial feedback (did I spell that right?)
-            Assets.playSound("locker")
-            self:setRightText(self.loyalty_text)
-
-            -- PURCHASE THE ITEM
-            -- Remove the LP
-			self:setFlag("loyalty_points", self:getFlag("loyalty_points") - (current_item.options["price"] or 0))
-        else
-            -- Not enough space, oops
-            self:setRightText(self.loyalty_no_space_text)
-        end
-    end
-end
-
-function Shop:update()
-	super.update(self)
+        -- if self.shopkeeper.slide then
+            -- self:slideShopkeeper(true)
+        -- end
+    -- end
 	
 	if self.state == "BONUS" then
 		if self.bonus_selected then
@@ -825,7 +844,7 @@ function Shop:update()
 			end
 			self.bonus_money = 0
 		end
-	elseif self.state == "BONUSCONFIRM" or self.state == "STOCKVIEW" or self.state == "STOCKMODIFY" or self.state == "BOUNTIES" or self.state == "TRADING" or self.state == "LOYALTYMENU" then
+	elseif self.state == "BONUSCONFIRM" or self.state == "STOCKVIEW" or self.state == "STOCKMODIFY" or self.state == "BOUNTIES" or self.state == "TRADING" or self.state == "LOYALTYMENU" or self.state == "LOYALTYCONFIRM" then
 		self.bonus_timer = self.bonus_timer + DT
 	end
 	
@@ -836,10 +855,6 @@ function Shop:update()
 	self:setFlag("last_time", Game.playtime)
 	if self.stock_mode == 1 then
 		self.stock_add = math.min(self.stock_add, self:getFlag("stock_money", 0))
-	end
-	
-	if self.state == "BOUNTIES" or self.state == "TRADING" or self.state == "LOYALTYMENU" or self.state == "LOYALTYMENU" then
-        self.info_box.height = Utils.ease(self.box_ease_beginning, self.box_ease_top, self.box_ease_timer, self.box_ease_method)
 	end
 	
 	if self.cutscene then
@@ -854,566 +869,367 @@ function Shop:update()
     end
 end
 
-function Shop:draw()
-    self:drawBackground()
+function Shop:buyItem(current_item)
+    if (current_item.options["price"] or 0) > self:getMoney() then
+        -- Too expensive!
+        self:setRightText(self.buy_too_expensive_text)
+    else
 
-    super.super.draw(self)
+        -- Add the item to the inventory
+        local new_item = Registry.createItem(current_item.item.id)
+        new_item:load(current_item.item:save())
+        local main_storage_full = Game.inventory:isFull(Game.inventory:getDefaultStorage(new_item)["id"], false)
+        if Game.inventory:addItem(new_item) then
+            -- Successfully added the item, so...
 
-    love.graphics.setFont(self.font)
-    if self.state == "MAINMENU" then
-        Draw.setColor(COLORS.white)
-        for i = 1, #self.menu_options do
-            love.graphics.print(self.menu_options[i][1], 480, 220 + (i * 40))
-        end
-        Draw.setColor(Game:getSoulColor())
-        Draw.draw(self.heart_sprite, 450, 230 + (self.main_current_selecting * 40))
-    elseif self.state == "BUYMENU" then
-
-        while self.current_selecting - self.item_offset > 5 do
-            self.item_offset = self.item_offset + 1
-        end
-
-        while self.current_selecting - self.item_offset < 1 do
-            self.item_offset = self.item_offset - 1
-        end
-
-        if self.item_offset + 5 > #self.items + 1 then
-            if #self.items + 1 > 5 then
-                self.item_offset = self.item_offset - 1
+            -- Decrement the stock
+            if current_item.options["stock"] then
+                current_item.options["stock"] = current_item.options["stock"] - 1
+                self:setFlag(current_item.options["flag"], current_item.options["stock"])
             end
-        end
 
-        if #self.items + 1 == 5 then
-            self.item_offset = 0
-        end
+            -- Remove the money
+            self:removeMoney(current_item.options["price"] or 0)
+			
+			-- Add the LP
+            self:setFlag("loyalty_points", self:getFlag("loyalty_points") + current_item.options["loyalty"])
+			
+			-- Add to the prize pool
+            if self.bonus_game then
+                self.bonus_money = self.bonus_money + (current_item.options["price"] or 0)
+            end
 
-        -- Item type (item, key, weapon, armor)
-        for i = 1 + self.item_offset, self.item_offset + math.max(4, math.min(5, #self.items)) do
-            if i == math.max(4, #self.items) + 1 then break end
-            local y = 220 + ((i - self.item_offset) * 40)
-            local item = self.items[i]
-            if not item then
-                -- If the item is null, add some empty space
-                Draw.setColor(COLORS.dkgray)
-                love.graphics.print("--------", 60, y)
-            elseif item.options["stock"] and (item.options["stock"] <= 0) then
-                -- If we've depleted the stock, show a "sold out" message
-                Draw.setColor(COLORS.gray)
-                love.graphics.print("--SOLD OUT--", 60, y)
+            -- Play the buy sound
+            Assets.playSound("locker")
+
+            -- Write the side text
+            if main_storage_full then
+                self:setRightText(self.buy_storage_text)
             else
-                Draw.setColor(item.options["color"])
-                love.graphics.print(item.options["name"], 60, y)
-                if not self.hide_price then
-					Draw.setColor(COLORS.white)
-					love.graphics.print(string.format(self.currency_text, item.options["price"] or 0), 300, y)
-					if item.options["discount"] and Game:getFlag(item.options["discount"][1]) then
-						Draw.setColor({0.5,0.5,0.5})
-						love.graphics.setFont(Assets.getFont("main", 16))
-						love.graphics.print(math.floor((item.options["baseprice"] or 0) * self.haggle_rate), 302+self.font:getWidth(string.format(self.currency_text, item.options["price"] or 0)), y+13)
-						love.graphics.setLineWidth(2)
-						love.graphics.line( 302+self.font:getWidth(string.format(self.currency_text, item.options["price"] or 0)), y+22, 302+self.font:getWidth(string.format(self.currency_text, item.options["price"] or 0))+Assets.getFont("main", 16):getWidth(math.floor((item.options["baseprice"] or 0) * self.haggle_rate)), y+22)
-					end
-                end
-            end
-			love.graphics.setFont(self.font)
-        end
-        Draw.setColor(COLORS.white)
-        if self.item_offset == math.max(4, #self.items) - 4 then
-            love.graphics.print("Exit", 60, 220 + (math.max(4, #self.items) + 1 - self.item_offset) * 40)
-        end
-        Draw.setColor(Game:getSoulColor())
-        if not self.buy_confirming then
-            Draw.draw(self.heart_sprite, 30, 230 + ((self.current_selecting - self.item_offset) * 40))
-        else
-            Draw.draw(self.heart_sprite, 30 + 420, 230 + 80 + 10 + (self.current_selecting_choice * 30))
-            Draw.setColor(COLORS.white)
-            local lines = StringUtils.split(string.format(self.buy_confirmation_text, string.format(self.currency_text, self.items[self.current_selecting].options["price"] or 0)), "\n")
-            for i = 1, #lines do
-                love.graphics.print(lines[i], 60 + 400, 420 - 160 + ((i - 1) * 30))
-            end
-            love.graphics.print("Yes", 60 + 420, 420 - 80)
-            love.graphics.print("No",  60 + 420, 420 - 80 + 30)
-        end
-        Draw.setColor(COLORS.white)
-
-        if (self.current_selecting <= #self.items) then
-            local current_item = self.items[self.current_selecting]
-            local box_left, box_top = self.info_box:getBorder()
-
-            local left = self.info_box.x - self.info_box.width - (box_left / 2) * 1.5
-            local top = self.info_box.y - self.info_box.height - (box_top / 2) * 1.5
-            local width = self.info_box.width + box_left * 1.5
-            local height = self.info_box.height + box_top * 1.5
-
-            Draw.pushScissor()
-            Draw.scissor(left, top, width, height)
-
-            Draw.setColor(COLORS.white)
-            love.graphics.print(current_item.options["description"], left + 32, top + 20)
-
-            if current_item.item.type == "armor" or current_item.item.type == "weapon" then
-                for i = 1, #Game.party do
-                    -- Turn the index into a 2 wide grid (0-indexed)
-                    local transformed_x = (i - 1) % 2
-                    local transformed_y = math.floor((i - 1) / 2)
-
-                    -- Transform the grid into coordinates
-                    local offset_x = transformed_x * 100
-                    local offset_y = transformed_y * 45
-
-                    local party_member = Game.party[i]
-                    local can_equip = party_member:canEquip(current_item.item)
-                    local head_path = ""
-
-                    love.graphics.setFont(self.plain_font)
-                    Draw.setColor(COLORS.white)
-
-                    if can_equip then
-                        head_path = Assets.getTexture(party_member:getHeadIcons() .. "/head")
-                        if current_item.item.type == "armor" then
-                            Draw.draw(self.stat_icons["defense_1"], offset_x + 470, offset_y + 127 + top)
-                            Draw.draw(self.stat_icons["defense_2"], offset_x + 470, offset_y + 147 + top)
-
-                            for j = 1, 2 do
-                                self:drawBonuses(party_member, party_member:getArmor(j), current_item.options["bonuses"], "defense", offset_x + 470 + 21, offset_y + 127 + ((j - 1) * 20) + top)
-                            end
-
-                        elseif current_item.item.type == "weapon" then
-                            Draw.draw(self.stat_icons["attack"], offset_x + 470, offset_y + 127 + top)
-                            Draw.draw(self.stat_icons["magic" ], offset_x + 470, offset_y + 147 + top)
-                            self:drawBonuses(party_member, party_member:getWeapon(), current_item.options["bonuses"], "attack", offset_x + 470 + 21, offset_y + 127 + top)
-                            self:drawBonuses(party_member, party_member:getWeapon(), current_item.options["bonuses"], "magic",  offset_x + 470 + 21, offset_y + 147 + top)
-                        end
-                    else
-                        head_path = Assets.getTexture(party_member:getHeadIcons() .. "/head_error")
-                    end
-
-                    Draw.draw(head_path, offset_x + 426, offset_y + 132 + top)
-                end
-            end
-
-            Draw.popScissor()
-
-            Draw.setColor(COLORS.white)
-
-            if not self.hide_storage_text then
-                love.graphics.setFont(self.plain_font)
-
-                local current_storage = Game.inventory:getDefaultStorage(current_item.item)
-                local space = Game.inventory:getFreeSpace(current_storage)
-
-                if space <= 0 then
-                    love.graphics.print("NO SPACE", 521, 430)
-                else
-                    love.graphics.print("Space:" .. space, 521, 430)
-                end
-            end
-        end
-	elseif self.state == "LOYALTYMENU" then
-
-        while self.current_selecting - self.item_offset > 5 do
-            self.item_offset = self.item_offset + 1
-        end
-
-        while self.current_selecting - self.item_offset < 1 do
-            self.item_offset = self.item_offset - 1
-        end
-
-        if self.item_offset + 5 > #self.loyalty_items + 1 then
-            if #self.loyalty_items + 1 > 5 then
-                self.item_offset = self.item_offset - 1
-            end
-        end
-
-        if #self.loyalty_items + 1 == 5 then
-            self.item_offset = 0
-        end
-
-        -- Item type (item, key, weapon, armor)
-        for i = 1 + self.item_offset, self.item_offset + math.max(4, math.min(5, #self.loyalty_items)) do
-            if i == math.max(4, #self.loyalty_items) + 1 then break end
-            local y = 220 + ((i - self.item_offset) * 40)
-            local item = self.loyalty_items[i]
-            if not item then
-                -- If the item is null, add some empty space
-                Draw.setColor(COLORS.dkgray)
-                love.graphics.print("--------", 60, y)
-            elseif item.options["stock"] and (item.options["stock"] <= 0) then
-                -- If we've depleted the stock, show a "sold out" message
-                Draw.setColor(COLORS.gray)
-                love.graphics.print("--SOLD OUT--", 60, y)
-            else
-                Draw.setColor(item.options["color"])
-                love.graphics.print(item.options["name"], 60, y)
-                if not self.hide_price then
-					Draw.setColor(COLORS.white)
-					love.graphics.print(string.format(self.loyalty_text .. " %d", item.options["price"] or 0), 300, y)
-                end
-            end
-			love.graphics.setFont(self.font)
-        end
-        Draw.setColor(COLORS.white)
-        if self.item_offset == math.max(4, #self.items) - 4 then
-            love.graphics.print("Exit", 60, 220 + (math.max(4, #self.items) + 1 - self.item_offset) * 40)
-        end
-        Draw.setColor(Game:getSoulColor())
-        if not self.loyalty_confirming then
-            Draw.draw(self.heart_sprite, 30, 230 + ((self.current_selecting - self.item_offset) * 40))
-        else
-            Draw.draw(self.heart_sprite, 30 + 420, 230 + 80 + 10 + (self.current_selecting_choice * 30))
-            Draw.setColor(COLORS.white)
-            local lines = StringUtils.split(string.format(self.loyalty_confirmation_text, self.loyalty_items[self.current_selecting].options["price"] or 0), "\n")
-            for i = 1, #lines do
-                love.graphics.print(lines[i], 60 + 400, 420 - 160 + ((i - 1) * 30))
-            end
-            love.graphics.print("Yes", 60 + 420, 420 - 80)
-            love.graphics.print("No",  60 + 420, 420 - 80 + 30)
-        end
-        Draw.setColor(COLORS.white)
-
-        if (self.current_selecting <= #self.loyalty_items) then
-            local current_item = self.loyalty_items[self.current_selecting]
-            local box_left, box_top = self.info_box:getBorder()
-
-            local left = self.info_box.x - self.info_box.width - (box_left / 2) * 1.5
-            local top = self.info_box.y - self.info_box.height - (box_top / 2) * 1.5
-            local width = self.info_box.width + box_left * 1.5
-            local height = self.info_box.height + box_top * 1.5
-
-            Draw.pushScissor()
-            Draw.scissor(left, top, width, height)
-
-            Draw.setColor(COLORS.white)
-            love.graphics.print(current_item.options["description"], left + 32, top + 20)
-
-            if current_item.item.type == "armor" or current_item.item.type == "weapon" then
-                for i = 1, #Game.party do
-                    -- Turn the index into a 2 wide grid (0-indexed)
-                    local transformed_x = (i - 1) % 2
-                    local transformed_y = math.floor((i - 1) / 2)
-
-                    -- Transform the grid into coordinates
-                    local offset_x = transformed_x * 100
-                    local offset_y = transformed_y * 45
-
-                    local party_member = Game.party[i]
-                    local can_equip = party_member:canEquip(current_item.item)
-                    local head_path = ""
-
-                    love.graphics.setFont(self.plain_font)
-                    Draw.setColor(COLORS.white)
-
-                    if can_equip then
-                        head_path = Assets.getTexture(party_member:getHeadIcons() .. "/head")
-                        if current_item.item.type == "armor" then
-                            Draw.draw(self.stat_icons["defense_1"], offset_x + 470, offset_y + 127 + top)
-                            Draw.draw(self.stat_icons["defense_2"], offset_x + 470, offset_y + 147 + top)
-
-                            for j = 1, 2 do
-                                self:drawBonuses(party_member, party_member:getArmor(j), current_item.options["bonuses"], "defense", offset_x + 470 + 21, offset_y + 127 + ((j - 1) * 20) + top)
-                            end
-
-                        elseif current_item.item.type == "weapon" then
-                            Draw.draw(self.stat_icons["attack"], offset_x + 470, offset_y + 127 + top)
-                            Draw.draw(self.stat_icons["magic" ], offset_x + 470, offset_y + 147 + top)
-                            self:drawBonuses(party_member, party_member:getWeapon(), current_item.options["bonuses"], "attack", offset_x + 470 + 21, offset_y + 127 + top)
-                            self:drawBonuses(party_member, party_member:getWeapon(), current_item.options["bonuses"], "magic",  offset_x + 470 + 21, offset_y + 147 + top)
-                        end
-                    else
-                        head_path = Assets.getTexture(party_member:getHeadIcons() .. "/head_error")
-                    end
-
-                    Draw.draw(head_path, offset_x + 426, offset_y + 132 + top)
-                end
-            end
-
-            Draw.popScissor()
-
-            Draw.setColor(COLORS.white)
-
-            if not self.hide_storage_text then
-                love.graphics.setFont(self.plain_font)
-
-                local current_storage = Game.inventory:getDefaultStorage(current_item.item)
-                local space = Game.inventory:getFreeSpace(current_storage)
-
-                if space <= 0 then
-                    love.graphics.print("NO SPACE", 521, 430)
-                else
-                    love.graphics.print("Space:" .. space, 521, 430)
-                end
-            end
-        end
-    elseif self.state == "SELLMENU" then
-        Draw.setColor(Game:getSoulColor())
-        Draw.draw(self.heart_sprite, 50, 230 + (self.sell_current_selecting * 40))
-        Draw.setColor(COLORS.white)
-        love.graphics.setFont(self.font)
-        for i, v in ipairs(self.sell_options) do
-            love.graphics.print(v[1], 80, 220 + (i * 40))
-        end
-        love.graphics.print("Return", 80, 220 + ((#self.sell_options + 1) * 40))
-    elseif self.state == "SELLING" then
-        if self.item_current_selecting - self.item_offset > 5 then
-            self.item_offset = self.item_offset + 1
-        end
-
-        if self.item_current_selecting - self.item_offset < 1 then
-            self.item_offset = self.item_offset - 1
-        end
-
-        local inventory = Game.inventory:getStorage(self.state_reason[2])
-
-        if inventory and inventory.sorted then
-            if self.item_offset + 5 > #inventory then
-                if #inventory > 5 then
-                    self.item_offset = self.item_offset - 1
-                end
-            end
-            if #inventory == 5 then
-                self.item_offset = 0
-            end
-        end
-
-        Draw.setColor(Game:getSoulColor())
-
-        Draw.draw(self.heart_sprite, 30, 230 + ((self.item_current_selecting - self.item_offset) * 40))
-        if self.sell_confirming then
-            Draw.draw(self.heart_sprite, 30 + 420, 230 + 80 + 10 + (self.current_selecting_choice * 30))
-            Draw.setColor(COLORS.white)
-            local lines = StringUtils.split(string.format(self.sell_confirmation_text, string.format(self.currency_text, inventory[self.item_current_selecting]:getSellPrice())), "\n")
-            for i = 1, #lines do
-                love.graphics.print(lines[i], 60 + 400, 420 - 160 + ((i - 1) * 30))
-            end
-            love.graphics.print("Yes", 60 + 420, 420 - 80)
-            love.graphics.print("No",  60 + 420, 420 - 80 + 30)
-        end
-
-        Draw.setColor(COLORS.white)
-
-        if inventory then
-            for i = 1 + self.item_offset, self.item_offset + math.min(5, inventory.max) do
-                local item = inventory[i]
-                love.graphics.setFont(self.font)
-
-                if item then
-                    Draw.setColor(COLORS.white)
-                    love.graphics.print(item:getName(), 60, 220 + ((i - self.item_offset) * 40))
-                    if item:isSellable() then
-                        love.graphics.print(string.format(self.currency_text, item:getSellPrice()), 60 + 240, 220 + ((i - self.item_offset) * 40))
-                    end
-                else
-                    Draw.setColor(COLORS.dkgray)
-                    love.graphics.print("--------", 60, 220 + ((i - self.item_offset) * 40))
-                end
-            end
-
-            local max = inventory.max
-            if inventory.sorted then
-                max = #inventory
-            end
-
-            Draw.setColor(COLORS.white)
-
-            if max > 5 then
-
-                for i = 1, max do
-                    local percentage = (i - 1) / (max - 1)
-                    local height = 129
-
-                    local draw_location = percentage * height
-
-                    local tocheck = self.item_current_selecting
-                    if self.sell_confirming then
-                        tocheck = self.current_selecting_choice
-                    end
-
-                    if i == tocheck then
-                        love.graphics.rectangle("fill", 372, 292 + draw_location, 9, 9)
-                    elseif inventory.sorted then
-                        love.graphics.rectangle("fill", 372 + 3, 292 + 3 + draw_location, 3, 3)
-                    end
-                end
-
-                -- Draw arrows
-                if not self.sell_confirming then
-                    local sine_off = math.sin((Kristal.getTime()*30)/6) * 3
-                    if self.item_offset + 4 < (max - 1) then
-                        Draw.draw(self.arrow_sprite, 370, 149 + sine_off + 291)
-                    end
-                    if self.item_offset > 0 then
-                        Draw.draw(self.arrow_sprite, 370, 14 - sine_off + 291 - 25, 0, 1, -1)
-                    end
-                end
+                self:setRightText(self.buy_text)
             end
         else
-            love.graphics.print("Invalid storage", 60, 220 + (1 * 40))
+            -- Not enough space, oops
+            self:setRightText(self.buy_no_space_text)
         end
-    elseif self.state == "TALKMENU" then
-        Draw.setColor(Game:getSoulColor())
-        Draw.draw(self.heart_sprite, 50, 230 + (self.current_selecting * 40))
-        Draw.setColor(COLORS.white)
-        love.graphics.setFont(self.font)
-        for i = 1, math.max(4, #self.talks) do
-            local v = self.talks[i]
-            if v then
-                Draw.setColor(v[2].color)
-                love.graphics.print(v[1], 80, 220 + (i * 40))
-            else
-                Draw.setColor(COLORS.dkgray)
-                love.graphics.print("--------", 80, 220 + (i * 40))
+    end
+end
+
+function Shop:buyItemLoyalty(current_item)
+    if (current_item.options["price"] or 0) > self:getFlag("loyalty_points") then
+        -- Too expensive!
+        self:setRightText(self.buy_too_expensive_text)
+    else
+
+        -- Add the item to the inventory
+        local new_item = Registry.createItem(current_item.item.id)
+        new_item:load(current_item.item:save())
+        local main_storage_full = Game.inventory:isFull(Game.inventory:getDefaultStorage(new_item)["id"], false)
+        if Game.inventory:addItem(new_item) then
+            -- Successfully added the item, so...
+
+            -- Decrement the stock
+            if current_item.options["stock"] then
+                current_item.options["stock"] = current_item.options["stock"] - 1
+                self:setFlag(current_item.options["flag"], current_item.options["stock"])
             end
+
+            -- Remove the LP
+			self:setFlag("loyalty_points", self:getFlag("loyalty_points") - (current_item.options["price"] or 0))
+
+            -- Play the buy sound
+            Assets.playSound("locker")
+
+            -- Write the side text
+            if main_storage_full then
+                self:setRightText(self.buy_storage_text)
+            else
+                self:setRightText(self.buy_text)
+            end
+        else
+            -- Not enough space, oops
+            self:setRightText(self.buy_no_space_text)
         end
-        Draw.setColor(COLORS.white)
-        love.graphics.print("Exit", 80, 220 + ((math.max(4, #self.talks) + 1) * 40))
-	elseif self.state == "BONUSCONFIRM" then
-		Draw.setColor(COLORS.white)
-		love.graphics.setFont(Assets.getFont("main", 16))
-		love.graphics.print("Prize pool: " .. string.format(self.currency_text, self.bonus_money), 30, 450)
-		love.graphics.setFont(self.font)
-		love.graphics.print("Scratch a bonus card?", 60, 300)
-		love.graphics.print("Yes", 80, 360)
-		love.graphics.print("No", 300, 360)
-		Draw.setColor(Game:getSoulColor())
-		if self.current_x == 1 then
-			Draw.draw(self.heart_sprite, 60, 370)
-		else
-			Draw.draw(self.heart_sprite, 280, 370)
-		end
-	elseif self.state == "BONUS" then
-		Draw.setColor(COLORS.white)
-		love.graphics.setFont(Assets.getFont("main", 16))
-		love.graphics.print("Prize pool: " .. string.format(self.currency_text, self.bonus_money), 30, 450)
-		love.graphics.setFont(self.font)
-		for i = 1, #self.list do -- 60, 280
-			local x = 60 + 60*((i-1)%self.card_width)
-			local y = 280 + 50*math.floor((i-1)/self.card_width)
-			local xfind = i%self.card_width
-			if xfind == 0 then
-				xfind = 5
-			end
-			if (not self.bonus_selected) or self.current_x ~= xfind or self.current_y ~= math.ceil(i/self.card_width) then
-				love.graphics.rectangle("fill", x, y, 46, 40)
-			else
-				Draw.draw(self.images[self.list[i]+1], x, y, 0, 2, 2)
-			end
-		end
-		if not self.bonus_selected then
-			Draw.setColor(Game:getSoulColor())
-			Draw.draw(self.heart_sprite, 75 + 60*(self.current_x-1), 292 + 50*(self.current_y-1))
-		end
-	elseif self.state == "STOCKVIEW" then
-		Draw.setColor(COLORS.white)
-        love.graphics.print("Stock Cash", 440, 260)
-        love.graphics.print(string.format(self.currency_text, self:getFlag("stock_money", 0)), 440, 300)
-        love.graphics.print("Money", 440, 380)
-		
-		local list = self:getFlag("stock_list", {nil, nil, nil, nil, nil})
-		for k,v in pairs(list) do
-			if v ~= nil then
-				local prefix = ""
-				if v < 0 then
-					Draw.setColor({1, 0, 0, k * 0.2})
-				elseif v > 0 then
-					Draw.setColor({0, 1, 0, k * 0.2})
-					prefix = "+"
-				else
-					Draw.setColor({1, 1, 1, k * 0.2})
+    end
+end
+
+function Shop:drawBuyItems(draw_soul)
+    local heart_pos = 30
+    local text_pos = 60
+
+    local total_items = #self.items + 1
+    local visible_items = 5
+
+    local first_item = 1 + self.item_offset
+    local last_item = self.item_offset + visible_items
+
+    local return_index = math.max(last_item, total_items)
+
+    -- Show items
+    for i = first_item, last_item do
+        local y = 220 + ((i - self.item_offset) * 40)
+        local item = self.items[i]
+
+        if i == return_index then
+            Draw.setColor(COLORS.white)
+            love.graphics.print("Exit", text_pos, y)
+        elseif item == nil then
+            -- If there's no item there, show empty slot
+            Draw.setColor(COLORS.dkgray)
+            love.graphics.print("--------", text_pos, y)
+        elseif item.options["stock"] and (item.options["stock"] <= 0) then
+            -- If we've depleted the stock, show a "sold out" message
+            Draw.setColor(COLORS.gray)
+            love.graphics.print("--SOLD OUT--", text_pos, y)
+        else
+            -- Valid item, show it
+            Draw.setColor(item.options["color"])
+            love.graphics.print(item.options["name"], text_pos, y)
+            if not self.hide_price then
+                Draw.setColor(COLORS.white)
+                love.graphics.print(string.format(self.currency_text, item.options["price"] or 0), 300, y)
+				if item.options["discount"] and Game:getFlag(item.options["discount"][1]) then
+					Draw.setColor({0.5,0.5,0.5})
+					love.graphics.setFont(Assets.getFont("main", 16))
+					love.graphics.print(math.floor((item.options["baseprice"] or 0) * self.haggle_rate), 302+self.font:getWidth(string.format(self.currency_text, item.options["price"] or 0)), y+13)
+					love.graphics.setLineWidth(2)
+					love.graphics.line( 302+self.font:getWidth(string.format(self.currency_text, item.options["price"] or 0)), y+22, 302+self.font:getWidth(string.format(self.currency_text, item.options["price"] or 0))+Assets.getFont("main", 16):getWidth(math.floor((item.options["baseprice"] or 0) * self.haggle_rate)), y+22)
 				end
-				love.graphics.print(prefix .. v .. "%", 40, 220 + (k * 40))
-			end
-		end
-		
-		Draw.setColor(COLORS.white)
-        love.graphics.setLineWidth(6)
-        love.graphics.line(160, 250, 160, 470)
-		
-        for k,v in pairs({"Deposit", "Withdraw", "Exit"}) do
-            love.graphics.print(v, 240, 220 + (k * 60))
-        end
-		
-		Draw.setColor(Game:getSoulColor())
-		Draw.draw(self.heart_sprite, 210, 290 + (self.stock_mode * 60))
-	elseif self.state == "STOCKMODIFY" then
-		Draw.setColor(COLORS.white)
-        love.graphics.print("Stock Cash", 440, 260)
-        love.graphics.print(string.format(self.currency_text, self:getFlag("stock_money", 0)), 440, 300)
-        love.graphics.print("Money", 440, 380)
-		
-		local modes = {"Depositing", "Withdrawing"}
-		love.graphics.printf(modes[self.stock_mode+1], 14, 280, 388, "center")
-		
-		love.graphics.printf("<   " .. self.stock_add .. "   >", 14, 360, 388, "center")
-		Draw.draw(self.arrow_sprite, 201, 400)
-		Draw.draw(self.arrow_sprite, 201, 355, 0, 1, -1)
-		love.graphics.print(Input.getText("menu") .. ": Max", 40, 420)
-	elseif self.state == "BOUNTIES" then
-		Draw.setColor(COLORS.white)
-		for i = 1 + self.item_offset, self.item_offset + math.max(4, math.min(5, #self.bounties)) do
-            if i == math.max(4, #self.items) + 1 then break end
-            local y = 220 + ((i - self.item_offset) * 40)
-            local bounty = self.bounties[i]
-            if not bounty then
-                Draw.setColor(COLORS.dkgray)
-                love.graphics.print("--------", 60, y)
-            elseif bounty.claimed then
-                Draw.setColor(COLORS.white)
-                love.graphics.print("COMPLETED", 60, y)
-            else
-                Draw.setColor(COLORS.white)
-                love.graphics.print(bounty.name, 60, y)
-                love.graphics.print("Reward: " .. string.format(self.currency_text, bounty.reward), 430, y)
+				love.graphics.setFont(Assets.getFont("main"))
             end
-			love.graphics.setFont(self.font)
         end
-        Draw.setColor(COLORS.white)
-        if self.item_offset == math.max(4, #self.bounties) - 4 then
-            love.graphics.print("Exit", 60, 220 + (math.max(4, #self.bounties) + 1 - self.item_offset) * 40)
+
+        if draw_soul and (i == self.current_selected_item) then
+            -- Draw the soul if we're selecting this option
+            Draw.setColor(Game:getSoulColor())
+            Draw.draw(self.heart_sprite, heart_pos, y + 10)
         end
-        Draw.setColor(Game:getSoulColor())
-		Draw.draw(self.heart_sprite, 30, 230 + ((self.current_selecting - self.item_offset) * 40))
-		
-        Draw.setColor(COLORS.white)
-		if (self.current_selecting <= #self.bounties) then
-            local current_bounty = self.bounties[self.current_selecting]
-            local box_left, box_top = self.info_box:getBorder()
+    end
+end
 
-            local left = self.info_box.x - self.info_box.width - (box_left / 2) * 1.5
-            local top = self.info_box.y - self.info_box.height - (box_top / 2) * 1.5
-            local width = self.info_box.width + box_left * 1.5
-            local height = self.info_box.height + box_top * 1.5
+function Shop:drawLoyaltyItems(draw_soul)
+    local heart_pos = 30
+    local text_pos = 60
 
-            Draw.pushScissor()
-            Draw.scissor(left, top, width, height)
+    local total_items = #self.loyalty_items + 1
+    local visible_items = 5
 
+    local first_item = 1 + self.item_offset
+    local last_item = self.item_offset + visible_items
+
+    local return_index = math.max(last_item, total_items)
+
+    -- Show items
+    for i = first_item, last_item do
+        local y = 220 + ((i - self.item_offset) * 40)
+        local item = self.loyalty_items[i]
+
+        if i == return_index then
             Draw.setColor(COLORS.white)
-            love.graphics.print("DESCRIPTION\n" .. current_bounty.info, left + 32, top + 20)
-			Draw.popScissor()
-		end
-	elseif self.state == "TRADING" then
-		Draw.setColor(COLORS.white)
-		for i = 1 + self.item_offset, self.item_offset + math.max(4, math.min(5, #self.trades)) do
-            if i == math.max(4, #self.trades) + 1 then break end
-            local y = 220 + ((i - self.item_offset) * 40)
-            local trade = self.trades[i]
-            if not trade then
-                Draw.setColor(COLORS.dkgray)
-                love.graphics.print("--------", 60, y)
-            else
+            love.graphics.print("Exit", text_pos, y)
+        elseif item == nil then
+            -- If there's no item there, show empty slot
+            Draw.setColor(COLORS.dkgray)
+            love.graphics.print("--------", text_pos, y)
+        elseif item.options["stock"] and (item.options["stock"] <= 0) then
+            -- If we've depleted the stock, show a "sold out" message
+            Draw.setColor(COLORS.gray)
+            love.graphics.print("--SOLD OUT--", text_pos, y)
+        else
+            -- Valid item, show it
+            Draw.setColor(item.options["color"])
+            love.graphics.print(item.options["name"], text_pos, y)
+            if not self.hide_price then
                 Draw.setColor(COLORS.white)
-                love.graphics.print(trade.fromname, 60, y)
-                love.graphics.print("-->  " .. trade.toname, 300, y)
+                love.graphics.print(string.format(self.loyalty_text .. " %d", item.options["price"] or 0), 300, y)
             end
-			love.graphics.setFont(self.font)
-		end
-        Draw.setColor(COLORS.white)
-        if self.item_offset == math.max(4, #self.trades) - 4 then
-            love.graphics.print("Exit", 60, 220 + (math.max(4, #self.trades) + 1 - self.item_offset) * 40)
         end
-        Draw.setColor(Game:getSoulColor())
-		Draw.draw(self.heart_sprite, 30, 230 + ((self.current_selecting - self.item_offset) * 40))
+
+        if draw_soul and (i == self.current_selected_item) then
+            -- Draw the soul if we're selecting this option
+            Draw.setColor(Game:getSoulColor())
+            Draw.draw(self.heart_sprite, heart_pos, y + 10)
+        end
+    end
+end
+
+function Shop:drawLoyaltyConfirm()
+    Draw.setColor(Game:getSoulColor())
+    Draw.draw(self.heart_sprite, 450, 320 + (self.current_selecting_choice * 30))
+
+    Draw.setColor(COLORS.white)
+
+    local lines = StringUtils.split(
+        string.format(
+            self.buy_confirmation_text,
+            string.format(
+                self.loyalty_text .. " %d",
+                self.loyalty_items[self.current_selected_item].options["price"] or 0
+            )
+        ),
+        "\n"
+    )
+
+    for i = 1, #lines do
+        love.graphics.print(lines[i], 460, 420 - 160 + ((i - 1) * 30))
+    end
+
+    love.graphics.print("Yes", 480, 420 - 80)
+    love.graphics.print("No", 480, 420 - 80 + 30)
+end
+
+function Shop:drawLoyaltyItemDisplay()
+    Draw.setColor(COLORS.white)
+
+    local current_item = self.loyalty_items[self.current_selected_item]
+    if current_item == nil then
+        return
+    end
+
+    local box_left, box_top = self.info_box:getBorder()
+
+    local left = self.info_box.x - math.floor(self.info_box.width) - (box_left / 2) * 1.5
+    local top = self.info_box.y - math.floor(self.info_box.height) - (box_top / 2) * 1.5
+    local width = math.floor(self.info_box.width) + box_left * 1.5
+    local height = math.floor(self.info_box.height) + box_top * 1.5
+
+    Draw.pushScissor()
+    Draw.scissor(left, top, width, height)
+
+    Draw.setColor(COLORS.white)
+    love.graphics.print(current_item.options["description"], left + 32, top + 20)
+
+    if current_item.item.type == "armor" or current_item.item.type == "weapon" then
+        self:drawPartyBonusInfo(top, current_item.item, current_item.options)
+    end
+
+    Draw.popScissor()
+end
+
+function Shop:drawLoyalty()
+    Draw.setColor(COLORS.white)
+    love.graphics.setFont(self.font)
+    love.graphics.print(string.format(self.loyalty_text .. " %d", self:getFlag("loyalty_points")), 440, 420)
+end
+
+function Shop:drawBonusConfirm()
+	Draw.setColor(COLORS.white)
+	love.graphics.setFont(Assets.getFont("main", 16))
+	love.graphics.print("Prize pool: " .. string.format(self.currency_text, self.bonus_money), 30, 450)
+	love.graphics.setFont(self.font)
+	love.graphics.print("Scratch a bonus card?", 60, 300)
+	love.graphics.print("Yes", 80, 360)
+	love.graphics.print("No", 300, 360)
+	Draw.setColor(Game:getSoulColor())
+	if self.current_x == 1 then
+		Draw.draw(self.heart_sprite, 60, 370)
+	else
+		Draw.draw(self.heart_sprite, 280, 370)
+	end
+end
+
+function Shop:drawBonus()
+	Draw.setColor(COLORS.white)
+	love.graphics.setFont(Assets.getFont("main", 16))
+	love.graphics.print("Prize pool: " .. string.format(self.currency_text, self.bonus_money), 30, 450)
+	love.graphics.setFont(self.font)
+	for i = 1, #self.list do -- 60, 280
+		local x = 60 + 60*((i-1)%self.card_width)
+		local y = 280 + 50*math.floor((i-1)/self.card_width)
+		local xfind = i%self.card_width
+		if xfind == 0 then
+			xfind = 5
+		end
+		if (not self.bonus_selected) or self.current_x ~= xfind or self.current_y ~= math.ceil(i/self.card_width) then
+			love.graphics.rectangle("fill", x, y, 46, 40)
+		else
+			Draw.draw(self.images[self.list[i]+1], x, y, 0, 2, 2)
+		end
+	end
+	if not self.bonus_selected then
+		Draw.setColor(Game:getSoulColor())
+		Draw.draw(self.heart_sprite, 75 + 60*(self.current_x-1), 292 + 50*(self.current_y-1))
+	end
+end
+
+function Shop:drawStockView()
+	Draw.setColor(COLORS.white)
+    love.graphics.print("Stock Cash", 440, 260)
+    love.graphics.print(string.format(self.currency_text, self:getFlag("stock_money", 0)), 440, 300)
+    love.graphics.print("Money", 440, 380)
 		
-		local current_bounty = self.bounties[self.current_selecting]
+	local list = self:getFlag("stock_list", {nil, nil, nil, nil, nil})
+	for k,v in pairs(list) do
+		if v ~= nil then
+			local prefix = ""
+			if v < 0 then
+				Draw.setColor({1, 0, 0, (6-k) * 0.2})
+			elseif v > 0 then
+				Draw.setColor({0, 1, 0, (6-k) * 0.2})
+				prefix = "+"
+			else
+				Draw.setColor({1, 1, 1, (6-k) * 0.2})
+			end
+			love.graphics.print(prefix .. v .. "%", 40, 220 + ((6-k) * 40))
+		end
+	end
+
+	Draw.setColor(COLORS.white)
+    love.graphics.setLineWidth(6)
+    love.graphics.line(160, 250, 160, 470)
+		
+    for k,v in pairs({"Deposit", "Withdraw", "Exit"}) do
+        love.graphics.print(v, 240, 220 + (k * 60))
+    end
+		
+	Draw.setColor(Game:getSoulColor())
+	Draw.draw(self.heart_sprite, 210, 290 + (self.stock_mode * 60))
+end
+
+function Shop:drawStockModify()
+	Draw.setColor(COLORS.white)
+    love.graphics.print("Stock Cash", 440, 260)
+    love.graphics.print(string.format(self.currency_text, self:getFlag("stock_money", 0)), 440, 300)
+    love.graphics.print("Money", 440, 380)
+		
+	local modes = {"Depositing", "Withdrawing"}
+	love.graphics.printf(modes[self.stock_mode+1], 14, 280, 388, "center")
+		
+	love.graphics.printf("<   " .. self.stock_add .. "   >", 14, 360, 388, "center")
+	Draw.draw(self.arrow_sprite, 201, 400)
+	Draw.draw(self.arrow_sprite, 201, 355, 0, 1, -1)
+	love.graphics.print(Input.getText("menu") .. ": Max", 40, 420)
+end
+
+function Shop:drawBounties()
+	Draw.setColor(COLORS.white)
+	for i = 1 + self.item_offset, self.item_offset + math.max(4, math.min(5, #self.bounties)) do
+        if i == math.max(4, #self.items) + 1 then break end
+        local y = 220 + ((i - self.item_offset) * 40)
+        local bounty = self.bounties[i]
+        if not bounty then
+            Draw.setColor(COLORS.dkgray)
+            love.graphics.print("--------", 60, y)
+        elseif bounty.claimed then
+            Draw.setColor(COLORS.white)
+            love.graphics.print("COMPLETED", 60, y)
+        else
+            Draw.setColor(COLORS.white)
+            love.graphics.print(bounty.name, 60, y)
+            love.graphics.print("Reward: " .. string.format(self.currency_text, bounty.reward), 430, y)
+        end
+		love.graphics.setFont(self.font)
+    end
+    Draw.setColor(COLORS.white)
+    if self.item_offset == math.max(4, #self.bounties) - 4 then
+        love.graphics.print("Exit", 60, 220 + (math.max(4, #self.bounties) + 1 - self.item_offset) * 40)
+    end
+    Draw.setColor(Game:getSoulColor())
+	Draw.draw(self.heart_sprite, 30, 230 + ((self.current_selected_item - self.item_offset) * 40))
+		
+    Draw.setColor(COLORS.white)
+	if (self.current_selected_item <= #self.bounties) then
+        local current_bounty = self.bounties[self.current_selected_item]
         local box_left, box_top = self.info_box:getBorder()
 
         local left = self.info_box.x - self.info_box.width - (box_left / 2) * 1.5
@@ -1425,30 +1241,95 @@ function Shop:draw()
         Draw.scissor(left, top, width, height)
 
         Draw.setColor(COLORS.white)
-        love.graphics.print(self.current_trade_text, left + 32, top + 20)
+        love.graphics.print("DESCRIPTION\n" .. current_bounty.info, left + 32, top + 20)
 		Draw.popScissor()
-    end
+	end
+end
 
-    if self.state == "MAINMENU" 	or
-       self.state == "BUYMENU"  	or
-       self.state == "SELLMENU" 	or
-       self.state == "SELLING"  	or
-       self.state == "BONUSCONFIRM" or
-       self.state == "BONUS"  		or
-       self.state == "STOCKVIEW"	or
-       self.state == "STOCKMODIFY"  or
-       self.state == "TALKMENU" 	then
-        Draw.setColor(COLORS.white)
-        love.graphics.setFont(self.font)
-        love.graphics.print(string.format(self.currency_text, self:getMoney()), 440, 420)
-    elseif self.state == "LOYALTYMENU" 	then
-        Draw.setColor(COLORS.white)
-        love.graphics.setFont(self.font)
-        love.graphics.print(string.format(self.loyalty_text .. " %d", self:getFlag("loyalty_points")), 440, 420)
-    end
+function Shop:drawTrading()
+	Draw.setColor(COLORS.white)
+	for i = 1 + self.item_offset, self.item_offset + math.max(4, math.min(5, #self.trades)) do
+		if i == math.max(4, #self.trades) + 1 then break end
+		local y = 220 + ((i - self.item_offset) * 40)
+		local trade = self.trades[i]
+		if not trade then
+			Draw.setColor(COLORS.dkgray)
+			love.graphics.print("--------", 60, y)
+		else
+			Draw.setColor(COLORS.white)
+			love.graphics.print(trade.fromname, 60, y)
+			love.graphics.print("-->  " .. trade.toname, 300, y)
+		end
+		love.graphics.setFont(self.font)
+	end
+	Draw.setColor(COLORS.white)
+	if self.item_offset == math.max(4, #self.trades) - 4 then
+		love.graphics.print("Exit", 60, 220 + (math.max(4, #self.trades) + 1 - self.item_offset) * 40)
+	end
+	Draw.setColor(Game:getSoulColor())
+	Draw.draw(self.heart_sprite, 30, 230 + ((self.current_selected_item - self.item_offset) * 40))
+	
+	local current_bounty = self.bounties[self.current_selected_item]
+	local box_left, box_top = self.info_box:getBorder()
 
-    Draw.setColor(0, 0, 0, self.fade_alpha)
-    love.graphics.rectangle("fill", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+	local left = self.info_box.x - self.info_box.width - (box_left / 2) * 1.5
+	local top = self.info_box.y - self.info_box.height - (box_top / 2) * 1.5
+	local width = self.info_box.width + box_left * 1.5
+	local height = self.info_box.height + box_top * 1.5
+
+	Draw.pushScissor()
+	Draw.scissor(left, top, width, height)
+
+	Draw.setColor(COLORS.white)
+	love.graphics.print(self.current_trade_text, left + 32, top + 20)
+	Draw.popScissor()
+end
+
+function Shop:drawStates()
+    super.drawStates(self)
+	
+    if self.state == "LOYALTYMENU" then
+        self:drawLoyaltyItems(true)
+        self:drawLoyaltyItemDisplay()
+
+        if not self.hide_storage_text then
+            if Game:getConfig("newShopSpaceUI") then
+                self:drawStorageDisplay()
+            else
+                self:drawOldStorageDisplay()
+            end
+        end
+        self:drawLoyalty()
+	elseif self.state == "LOYALTYCONFIRM" then
+        self:drawLoyaltyItems(false)
+        self:drawLoyaltyConfirm()
+        self:drawLoyaltyItemDisplay()
+
+        if not self.hide_storage_text then
+            if Game:getConfig("newShopSpaceUI") then
+                self:drawStorageDisplay()
+            else
+                self:drawOldStorageDisplay()
+            end
+        end
+        self:drawLoyalty()
+	elseif self.state == "BONUSCONFIRM" then
+		self:drawBonusConfirm()
+		self:drawMoney()
+	elseif self.state == "BONUS" then
+		self:drawBonus()
+		self:drawMoney()
+	elseif self.state == "STOCKVIEW" then
+		self:drawStockView()
+		self:drawMoney()
+	elseif self.state == "STOCKMODIFY" then
+		self:drawStockModify()
+		self:drawMoney()
+	elseif self.state == "BOUNTIES" then
+		self:drawBounties()
+	elseif self.state == "TRADING" then
+		self:drawTrading()
+    end
 	
 	if self.can_haggle then
 		love.graphics.setColor({1, 1, 1})
