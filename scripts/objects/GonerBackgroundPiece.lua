@@ -1,11 +1,13 @@
 local GonerBackgroundPiece, super = Class(Object)
 
 function GonerBackgroundPiece:init(sprite, x, y)
-    super.init(self, 320/2, 240/2, 320, 240)
+    super.init(self, 320 / 2, 240 / 2, 320, 240)
 
     self:setOrigin(0.5, 0.5)
 
     self.sprite = sprite
+
+    self.debug_select = false
 
     self.timer = 0
     self.alpha = 0.2
@@ -40,10 +42,10 @@ end
 function GonerBackgroundPiece:draw()
     if (self.timer > 2) then
         Draw.setColor(1, 1, 1, ((0.2 + self.alpha) - self.o_insurance) + self.b_insurance)
-        Draw.draw(self.sprite, 0, 0, 0, ( 1 + self.xstretch), ( 1 + self.ystretch))
-        Draw.draw(self.sprite, 0, 0, 0, (-1 - self.xstretch), ( 1 + self.ystretch))
+        Draw.draw(self.sprite, 0, 0, 0, (1 + self.xstretch), (1 + self.ystretch))
+        Draw.draw(self.sprite, 0, 0, 0, (-1 - self.xstretch), (1 + self.ystretch))
         Draw.draw(self.sprite, 0, 0, 0, (-1 - self.xstretch), (-1 - self.ystretch))
-        Draw.draw(self.sprite, 0, 0, 0, ( 1 + self.xstretch), (-1 - self.ystretch))
+        Draw.draw(self.sprite, 0, 0, 0, (1 + self.xstretch), (-1 - self.ystretch))
     end
 end
 

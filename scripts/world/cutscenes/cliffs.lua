@@ -543,8 +543,7 @@ return {
 		cutscene:setSprite(jamm, "trip")
 		jamm.flip_x = true
 		if Game:getFlag("future_variable") == "ceroba" then
-			cutscene:setSprite(variant, "fall")
-			variant.flip_x = true
+			cutscene:setSprite(variant, "shock_right")
 		end
 		cutscene:slideTo(susie, susie.x + 40, susie.y, 0.2)
 		cutscene:slideTo(jamm, jamm.x + 40, jamm.y, 0.2)
@@ -584,7 +583,6 @@ return {
 		jamm.flip_x = false
 		cutscene:look(jamm, "up")
 		cutscene:resetSprite(jamm)
-		variant.flip_x = false
 		cutscene:look(variant, "up")
 		cutscene:resetSprite(variant)
 		cutscene:hideNametag()
@@ -603,9 +601,15 @@ return {
 		cutscene:showNametag("Jamm")
 		cutscene:text("* C'mon,[wait:5] after them!", "determined", "jamm")
 		jamm:walkToSpeed(1160, jamm.y, 12)
+		if Game:getFlag("future_variable") == "ceroba" then
+			variant.actor.walk_path = "run"
+			variant:setSprite("run")
+		end
 		variant:walkToSpeed(1160, variant.y, 12)
 		cutscene:hideNametag()
 		Game.world.future_chase_started = true
+		cutscene:attachCamera(0.5)
+		cutscene:wait(0.5)
     end,
 	
     no_return_1	= function(cutscene, event)
@@ -663,8 +667,10 @@ return {
 			end)
 		end)
 		if Game:getFlag("future_variable") == "ceroba" then
+			variant.actor.walk_path = "run"
 			variant:setSprite("run")
 			cutscene:walkToSpeed(variant, "variant_walkto", 8, "down", false, function()
+				variant.actor.walk_path = "walk"
 				variant:resetSprite()
 			end)
 		else
@@ -696,7 +702,7 @@ return {
 		if Game:getFlag("future_variable") == "ceroba" then
 			variant:alert(nil, {play_sound=false})
 			variant:shake()
-			variant:setSprite("shock_closed")
+			variant:setSprite("surprised_closed")
 		end
 		cutscene:setSprite(jamm, "landed_1")
 		Assets.playSound("damage", 1)
@@ -795,7 +801,7 @@ return {
 		cutscene:wait(1)
 		if Game:getFlag("future_variable") == "ceroba" then
 			variant.flip_x = true
-			variant:setSprite("shock")
+			variant:setSprite("surprised")
 		end
 		Assets.playSound("motor_swing_down", 1, 1.1)
 		fmarcy.flip_x = true
@@ -820,8 +826,9 @@ return {
 			parry_fx:setScale(2)
 			parry_fx:setOrigin(0.5)
 			parry_fx.layer = variant.layer - 0.1
+			parry_fx.graphics.grow = 0.2
 			Game.world:addChild(parry_fx)
-			Game.world.timer:after(0.1, function() parry_fx:remove() end)
+			parry_fx:fadeOutAndRemove(0.1)
 			variant.flip_x = false
 			local s = Assets.playSound("weaponpull", 1, 2)
 			s:seek(0.06)
@@ -865,6 +872,10 @@ return {
 		Game.world:addChild(attack)
 		attack:play(1/15, false, function() attack:remove() end)
 
+		local miss = DamageNumber("msg", "miss", fmarcy.x, fmarcy.y - fmarcy.height, { Game:getPartyMember("susie"):getDamageColor() })
+		miss.layer = WORLD_LAYERS["below_ui"] + 1
+		Game.world:addChild(miss)
+
 		cutscene:walkToSpeed(fmarcy, fmarcy.x, fmarcy.y - 60, 6, "down", true)
 		cutscene:wait(1.5)
 
@@ -893,9 +904,10 @@ return {
 		
 		cutscene:wait(2)
 		
-		cutscene:walkToSpeed(fmarcy, 1240, 260, 4, "left", true)
+		local marcy_walked = false
 		susie:setSprite("walk_bangs")
-		cutscene:wait(cutscene:walkToSpeed(susie, susie.x, 260, 4, "right"))
+		cutscene:walkToSpeed(susie, susie.x, 260, 4, "right")
+		cutscene:walkToSpeed(fmarcy, 1240, 260, 4, "left", true, function() marcy_walked = true end)
 		
 		susie:setSprite("walk_bangs")
 		cutscene:showNametag("Susie")
@@ -907,11 +919,13 @@ return {
 		cutscene:showNametag("Susie")
 		cutscene:text("* But you messed with the wrong heroes,[wait:5] you hear me?", "bangs/neutral", "susie")
 		cutscene:hideNametag()
-		
+
+		cutscene:wait(function() return marcy_walked end)
+
 		cutscene:wait(cutscene:walkToSpeed(susie, susie.x + 40, susie.y, 4, "right"))
 		cutscene:panTo("camera_to_2")
-		cutscene:walkToSpeed(fmarcy, fmarcy.x + 80, fmarcy.y, 2, "left", true)
-		cutscene:wait(cutscene:walkToSpeed(susie, susie.x + 160, susie.y, 4, "right"))
+		cutscene:walkToSpeed(susie, susie.x + 160, susie.y, 4, "right")
+		cutscene:wait(cutscene:walkToSpeed(fmarcy, fmarcy.x + 80, fmarcy.y, 2, "left", true))
 		
 		cutscene:showNametag("Susie")
 		cutscene:text("* Did you not hear me?", "bangs/teeth", "susie")
@@ -1123,7 +1137,7 @@ return {
 			cutscene:showNametag("Ceroba", {left=true})
 			cutscene:text("* K...[wait:5] Kanako?", "surprised", "ceroba")
 			cutscene:showNametag("Kanako", {left=true})
-			cutscene:text("* I thought you...", "neutral", "fkanako")
+			cutscene:text("* I thought you...", "sad", "fkanako")
 		end
 		
 		cutscene:showNametag("Susie", {left=true})
@@ -1157,7 +1171,7 @@ return {
 		cutscene:look(jamm, "down")
 		
 		if Game:getFlag("future_variable") == "ceroba" then
-			variant:setSprite("shock_angry")
+			variant:setSprite("surprised_angry")
 			variant.flip_x = true
 			cutscene:showNametag("Ceroba", {left=true})
 			cutscene:text("* What?![wait:10] I disappeared?!", "surprised", "ceroba")
@@ -1184,37 +1198,31 @@ return {
 		cutscene:showNametag("Jamm", {left=true})
 		cutscene:text("* Well,[wait:5] it wasn't exactly by choice...", "nervous", "jamm")
 		cutscene:hideNametag()
-		
+
 		cutscene:wait(cutscene:fadeOut())
-		
+
 		cutscene:text("* The three of you explain what happened.")
-		
+
 		-- 1160, 240
 		local lore_board = Registry.createLegacyEvent("lore_board", {x = 1160, y = 240, properties = {}})
 		Game.world:spawnObject(lore_board)
-		
-		jamm.x = 1300
-		jamm.y = 240
-		variant.x = 1020
-		variant.y = 240
-		susie.x = 1160
-		susie.y = 280
+
+		jamm:setPosition(1300, 240)
+		variant:setPosition(1020, 240)
+		susie:setPosition(1160, 280)
 		jamm:setFacing("down")
 		variant:setFacing("down")
 		susie:setFacing("left")
-		
-		fvariant.x = 1240
-		fvariant.y = 400
-		fnoelle.x = 1080
-		fnoelle.y = 400
-		fmarcy.x = 1160
-		fmarcy.y = 400
+
+		fvariant:setPosition(1240, 400)
+		fnoelle:setPosition(1080, 400)
+		fmarcy:setPosition(1160, 400)
 		fvariant:setFacing("up")
 		fnoelle:setFacing("up")
 		fmarcy:setFacing("up")
-		
+
 		cutscene:wait(cutscene:fadeIn())
-		
+
 		cutscene:showNametag("Susie")
 		cutscene:text("* ...And,[wait:5] uh,[wait:5] I think that covers it.", "nervous", "susie")
 		susie:setFacing("down")
@@ -1260,7 +1268,14 @@ return {
 		cutscene:showNametag("Susie")
 		cutscene:text("* That damn...", "angry", "susie")
 		susie:setAnimation({"serious_kick", 1/10, false}, function()
-			lore_board:explode()
+			local explosion = Explosion(lore_board.x, lore_board.y + lore_board.height)
+            explosion:setOrigin(0.5, 1)
+            explosion:setScale(8, 4)
+            explosion:setLayer(lore_board.layer + 0.1)
+            Game.world:addChild(explosion)
+			Game.world.timer:after(0.5, function()
+				lore_board:remove()
+			end)
 			Game.world.timer:after(1, function()
 				ready_to_proceed = true
 			end)
@@ -1347,7 +1362,7 @@ return {
 		end)
 		
 		cutscene:wait(cutscene:walkToSpeed(fmarcy, fmarcy.x, fmarcy.y + 80, 4))
-		cutscene:setSprite(fmarcy, "slide")
+		fmarcy:setAnimation("slide")
 		Assets.playSound("noise")
 		sound:play()
 		sound:setVolume(1)
@@ -1375,7 +1390,7 @@ return {
 		
 		cutscene:wait(cutscene:walkToSpeed(jamm, jamm.x + 40, jamm.y, 4))
 		cutscene:wait(cutscene:walkToSpeed(jamm, jamm.x, jamm.y + 40, 4))
-		cutscene:setSprite(jamm, "slide")
+		jamm:setAnimation("slide")
 		Assets.playSound("noise")
 		sound:setVolume(1)
 		cutscene:wait(cutscene:slideTo(jamm, jamm.x, jamm.y + 280, 0.5))
@@ -1411,14 +1426,14 @@ return {
 		
 		cutscene:wait(cutscene:walkToSpeed(variant, variant.x - 40, variant.y, 4))
 		cutscene:wait(cutscene:walkToSpeed(variant, variant.x, variant.y + 40, 4))
-		cutscene:setSprite(variant, "slide")
+		variant:setAnimation("slide")
 		Assets.playSound("noise")
 		sound:setVolume(1)
 		cutscene:wait(cutscene:slideTo(variant, variant.x, variant.y + 280, 0.5))
 		cutscene:wait(0.5)
 		
 		cutscene:wait(cutscene:walkToSpeed(susie, susie.x, susie.y + 40, 4))
-		cutscene:setSprite(susie, "slide")
+		susie:setAnimation("slide")
 		Assets.playSound("noise")
 		sound:setVolume(1)
 		cutscene:wait(cutscene:slideTo(susie, susie.x, susie.y + 280, 0.5))
@@ -1463,6 +1478,8 @@ return {
 		Game.world.timer:tween(0.65, rect, {alpha = 0})
 		
 		cutscene:wait(1)
+
+		rect:remove()
 		
 		Game.world.music:play()
 		
